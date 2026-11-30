@@ -9,9 +9,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Release tag (e.g. v1.6.2)'
+        description: 'Release tag (e.g. v1.7.0)'
         required: false
-        default: 'v1.6.2'
+        default: 'v1.7.0'
 
 permissions:
   contents: write
@@ -58,6 +58,18 @@ jobs:
           flutter analyze
           flutter test
 
+      - name: Configure Release Signing from Secrets (if provided)
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > mobile/android/app/deenislam-release.jks
+          printf "storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=deenislam-release.jks\n" \
+            "$ANDROID_STORE_PASSWORD" "$ANDROID_KEY_PASSWORD" "$ANDROID_KEY_ALIAS" > mobile/android/key.properties
+
       - name: Build Release APK
         run: |
           cd mobile
@@ -71,7 +83,7 @@ jobs:
           elif [[ "${GITHUB_REF}" == refs/tags/* ]]; then
             echo "TAG_NAME=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
           else
-            echo "TAG_NAME=v1.6.2" >> $GITHUB_OUTPUT
+            echo "TAG_NAME=v1.7.0" >> $GITHUB_OUTPUT
           fi
 
       - name: Prepare APK for Artifact & Release
@@ -98,10 +110,12 @@ jobs:
 
             ---
 
-            ### 🌙 v1.6.2 রিলিজ আপডেট:
-            - 🌑 **ইউনিফাইড ডার্ক-মোড-অনলি এক্সপেরিয়েন্স:** ওয়েবসাইট ও অ্যান্ড্রয়েড অ্যাপ থেকে লাইট মোড সম্পূর্ণ অপসারণ করে মিডনাইট এমেরাল্ড-অবসিডিয়ান (`#06130e`) ডার্ক থিম ডিফল্ট ও একমাত্র থিম হিসেবে সেট করা হয়েছে।
-            - 🕌 **অ্যান্ড্রয়েড নেটিভ ডার্ক উইন্ডো ও স্ট্যাটাস বার (`Theme.Black.NoTitleBar`):** অ্যাপ চালুর সময় এবং প্রতিটি স্ক্রিনে সম্পূর্ণ ডার্ক-মোড অবিচ্ছিন্নতা।
-            - ✨ **মিডনাইট মস্ক স্যাংচুয়ারি UI (`v1.6.1` সহ):** কাস্টম রুব-এল-হিজব অ্যাডাপ্টিভ লঞ্চার আইকন, ভেক্টর মসজিদ সিলুয়েট, সার্কুলার কাউন্টডাউন রিং, ৫ ওয়াক্ত লাইভ স্ট্রিপ, রিয়েল-টাইম অ্যালার্ম ফিক্স (`setAlarmClock`) ও অফলাইন সূর্যগণনা।
+            ### 🚀 v1.7.0 মেজর ইঞ্জিনিয়ারিং ও অফলাইন আপগ্রেড:
+            - 🔊 **ব্যাকগ্রাউন্ড কুরআন অডিও ফোরগ্রাউন্ড সার্ভিস (`AudioPlaybackService`):** স্ক্রিন লক বা অন্য পেজে গেলেও তিলাওয়াত চলবে এবং নোটিফিকেশন বার থেকেই পজ/প্লে/স্টপ করা যাবে।
+            - 💾 **ফাইল-ভিত্তিক অফলাইন ক্যাশিং ও পূর্ণাঙ্গ হাদিস/তাফসীর:** `SharedPreferences` থেকে ফাইল স্টোরেজে স্থানান্তর, ১২০ হাদিসের সীমা অপসারণ করে পূর্ণাঙ্গ হাদিস গ্রন্থ (আরবি+বাংলা) ও বাংলা মুখতাসার তাফসীর অফলাইন সংরক্ষণ।
+            - 🧭 **৬৪ জেলার নিখুঁত কিবলা বিয়ারিং:** সব ৬৪ জেলার অক্ষাংশ-দ্রাঘিমাংশ অনুযায়ী কাবার সঠিক কৌণিক দিক গণনা।
+            - ⏰ **সোলার-অ্যাকিউরেট আজান অ্যালার্ম ও মুয়াজ্জিন প্রিভিউ:** ঋতুভেদে প্রতিদিন স্বয়ংক্রিয় সূর্যগণনাভিত্তিক অ্যালার্ম রিশিডিউল এবং মুয়াজ্জিনভিত্তিক আজান প্রিভিউ।
+            - 🛡️ **ওয়েব পোর্টাল অফলাইন Tailwind CSS, PWA আইকন ও XSS নিরাপত্তা:** প্রি-বিল্ট অফলাইন স্টাইল, `icons/icon-192.png` ও `512px` PWA আইকন, এবং ডার্ক-মোড-অনলি অভিজ্ঞতা।
 
             ---
 

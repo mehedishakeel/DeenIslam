@@ -10,8 +10,6 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
-import android.media.AudioAttributes
-import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
@@ -29,11 +27,12 @@ class MainActivity : FlutterActivity(), SensorEventListener {
     private val AUDIO_CHANNEL = "com.mehedishakeel.deenislam/audio"
     private val COMPASS_CHANNEL = "com.mehedishakeel.deenislam/compass"
     private val NOTIFICATION_CHANNEL = "com.mehedishakeel.deenislam/notifications"
+    private val STORAGE_CHANNEL = "com.mehedishakeel.deenislam/storage"
 
-    private var mediaPlayer: MediaPlayer? = null
     private var audioChannel: MethodChannel? = null
     private var compassChannel: MethodChannel? = null
     private var notificationChannel: MethodChannel? = null
+    private var storageChannel: MethodChannel? = null
     private var pendingPermissionResult: MethodChannel.Result? = null
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -53,37 +52,76 @@ class MainActivity : FlutterActivity(), SensorEventListener {
         accelerometer = sensorManager?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
         magnetometer = sensorManager?.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD)
 
+        AudioPlaybackService.listener = object : AudioPlaybackService.Companion.Listener {
+            override fun onPrepared(url: String, duration: Int) {
+                mainHandler.post {
+                    audioChannel?.invokeMethod("onPrepared", mapOf("url" to url, "duration" to duration))
+                }
+            }
+
+            override fun onCompleted(url: String) {
+                mainHandler.post {
+                    audioChannel?.invokeMethod("onCompleted", mapOf("url" to url))
+                }
+            }
+
+            override fun onPaused() {
+                mainHandler.post {
+                    audioChannel?.invokeMethod("onPaused", null)
+                }
+            }
+
+            override fun onResumed() {
+                mainHandler.post {
+                    audioChannel?.invokeMethod("onResumed", null)
+                }
+            }
+
+            override fun onStopped() {
+                mainHandler.post {
+                    audioChannel?.invokeMethod("onStopped", null)
+                }
+            }
+
+            override fun onError(what: Int, extra: Int) {
+                mainHandler.post {
+                    audioChannel?.invokeMethod("onError", mapOf("what" to what, "extra" to extra))
+                }
+            }
+        }
+
+        storageChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, STORAGE_CHANNEL)
+        storageChannel?.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "getFilesDir" -> result.success(filesDir.absolutePath)
+                else -> result.notImplemented()
+            }
+        }
+
         audioChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, AUDIO_CHANNEL)
         audioChannel?.setMethodCallHandler { call, result ->
             when (call.method) {
                 "playUrl" -> {
                     val url = call.argument<String>("url")
+                    val title = call.argument<String>("title")
+                    val subtitle = call.argument<String>("subtitle")
                     if (url.isNullOrEmpty()) {
                         result.error("INVALID_URL", "Audio URL is empty", null)
                     } else {
-                        playAudioUrl(url, result)
+                        AudioPlaybackService.startPlay(this, url, title, subtitle)
+                        result.success(true)
                     }
                 }
                 "pause" -> {
-                    try {
-                        if (mediaPlayer?.isPlaying == true) {
-                            mediaPlayer?.pause()
-                        }
-                        result.success(true)
-                    } catch (e: Exception) {
-                        result.error("PAUSE_ERR", e.message, null)
-                    }
+                    AudioPlaybackService.sendAction(this, AudioPlaybackService.ACTION_PAUSE)
+                    result.success(true)
                 }
                 "resume" -> {
-                    try {
-                        mediaPlayer?.start()
-                        result.success(true)
-                    } catch (e: Exception) {
-                        result.error("RESUME_ERR", e.message, null)
-                    }
+                    AudioPlaybackService.sendAction(this, AudioPlaybackService.ACTION_RESUME)
+                    result.success(true)
                 }
                 "stop" -> {
-                    releasePlayer()
+                    AudioPlaybackService.sendAction(this, AudioPlaybackService.ACTION_STOP)
                     result.success(true)
                 }
                 else -> result.notImplemented()
@@ -203,13 +241,19 @@ class MainActivity : FlutterActivity(), SensorEventListener {
                     val title = call.argument<String>("title") ?: "সালাতের সময় হয়েছে"
                     val body = call.argument<String>("body") ?: "হাইয়্যা আলাস সালাহ — নামাজের প্রস্তুতি নিন।"
                     val repeatDaily = call.argument<Boolean>("repeatDaily") ?: true
+                    val waqtKey = call.argument<String>("waqtKey") ?: ""
+                    val offsetMinutes = call.argument<Int>("offsetMinutes") ?: 0
+                    val preMinutes = call.argument<Int>("preMinutes") ?: 0
                     val scheduled = PrayerAlarmReceiver.scheduleAlarmExact(
                         this,
                         id,
                         triggerAtMillis,
                         title,
                         body,
-                        repeatDaily
+                        repeatDaily,
+                        waqtKey,
+                        offsetMinutes,
+                        preMinutes
                     )
                     result.success(scheduled)
                 }
@@ -315,60 +359,6 @@ class MainActivity : FlutterActivity(), SensorEventListener {
         // No-op
     }
 
-    private fun playAudioUrl(url: String, result: MethodChannel.Result) {
-        releasePlayer()
-        try {
-            val mp = MediaPlayer()
-            mediaPlayer = mp
-            mp.setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                    .setUsage(AudioAttributes.USAGE_MEDIA)
-                    .build()
-            )
-            mp.setDataSource(url)
-            mp.setOnPreparedListener { player ->
-                player.start()
-                mainHandler.post {
-                    audioChannel?.invokeMethod(
-                        "onPrepared",
-                        mapOf("url" to url, "duration" to player.duration)
-                    )
-                }
-            }
-            mp.setOnCompletionListener {
-                mainHandler.post {
-                    audioChannel?.invokeMethod("onCompleted", mapOf("url" to url))
-                }
-            }
-            mp.setOnErrorListener { _, what, extra ->
-                mainHandler.post {
-                    audioChannel?.invokeMethod(
-                        "onError",
-                        mapOf("what" to what, "extra" to extra)
-                    )
-                }
-                true
-            }
-            mp.prepareAsync()
-            result.success(true)
-        } catch (e: Exception) {
-            result.error("PLAY_ERR", e.message, null)
-        }
-    }
-
-    private fun releasePlayer() {
-        try {
-            if (mediaPlayer?.isPlaying == true) {
-                mediaPlayer?.stop()
-            }
-        } catch (_: Exception) {}
-        try {
-            mediaPlayer?.release()
-        } catch (_: Exception) {}
-        mediaPlayer = null
-    }
-
     private fun hasNotificationPermission(): Boolean {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
@@ -406,7 +396,7 @@ class MainActivity : FlutterActivity(), SensorEventListener {
 
     override fun onDestroy() {
         stopCompassListening()
-        releasePlayer()
+        AudioPlaybackService.listener = null
         super.onDestroy()
     }
 }

@@ -38,6 +38,13 @@ class _PrayerScreenState extends State<PrayerScreen> {
     "আব্দুল বাসিত আব্দুস সামাদ",
   ];
 
+  static const Map<String, String> _muazzinAudioUrls = {
+    "মক্কা শরীফ (হারামাইন)": "https://www.islamcan.com/audio/adhan/azan1.mp3",
+    "মদিনা শরীফ (মসজিদে নববী)": "https://www.islamcan.com/audio/adhan/azan2.mp3",
+    "মিশারি রাশিদ আল-আফাসী": "https://www.islamcan.com/audio/adhan/azan3.mp3",
+    "আব্দুল বাসিত আব্দুস সামাদ": "https://www.islamcan.com/audio/adhan/azan6.mp3",
+  };
+
   @override
   void initState() {
     super.initState();
@@ -254,8 +261,12 @@ class _PrayerScreenState extends State<PrayerScreen> {
                     onPressed: () {
                       HapticFeedback.mediumImpact();
                       Navigator.pop(ctx);
+                      final azanUrl = _muazzinAudioUrls[_selectedMuazzin] ??
+                          'https://www.islamcan.com/audio/adhan/azan1.mp3';
                       AudioService.instance.playUrl(
-                        'https://www.islamcan.com/audio/adhan/azan1.mp3',
+                        azanUrl,
+                        title: 'আজান প্রিভিউ',
+                        subtitle: _selectedMuazzin,
                       );
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(

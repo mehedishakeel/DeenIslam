@@ -12,19 +12,8 @@
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/tailwind.min.css">
   <script src="js/theme.js"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: { primary: '#059669', secondary: '#d97706' },
-          fontFamily: { bengali: ['Noto Sans Bengali', 'sans-serif'] }
-        }
-      }
-    }
-  </script>
   <style>
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -223,6 +212,7 @@
 
   <div id="footer-placeholder"></div>
   <script src="js/components.js"></script>
+  <script src="js/prayer-core.js"></script>
   <script>
     let currentTimings = null;
     let selectedSchool = localStorage.getItem('prayer_school') || '1'; // 1 = Hanafi, 0 = Shafi'i
@@ -241,91 +231,45 @@
 
     async function getPrayerTimes(forceGPS = false) {
       const locText = document.getElementById('location-text');
-      const cachedLat = localStorage.getItem('user_lat');
-      const cachedLon = localStorage.getItem('user_lon');
-      const cachedCity = localStorage.getItem('user_city');
-
-      if (!forceGPS && cachedLat && cachedLon) {
+      const setLocationBadge = (label, withDropdown = false) => {
+        if (!locText) return;
+        const safeLabel = window.escapeHTML(label);
         locText.innerHTML = `
           <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
           </svg>
-          <span>${cachedCity || 'ঢাকা'}</span>
-          <svg class="w-3 h-3 ml-1 opacity-70" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+          <span>${safeLabel}</span>
+          ${withDropdown ? '<svg class="w-3 h-3 ml-1 opacity-70" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>' : ''}
         `;
-        fetchTimings(cachedLat, cachedLon);
-        return;
-      }
+      };
 
-      if (!forceGPS && navigator.permissions && navigator.permissions.query) {
-        try {
-          const res = await navigator.permissions.query({ name: 'geolocation' });
-          if (res.state === 'granted') return getGPSLocation();
-        } catch (e) {}
-      }
-
-      if (forceGPS) getGPSLocation();
-      else fetchByIP();
-    }
-
-    function getGPSLocation() {
-      const locText = document.getElementById('location-text');
-      if (!navigator.geolocation) return fetchByIP();
-      locText.innerText = "GPS খোঁজা হচ্ছে...";
-      navigator.geolocation.getCurrentPosition(
-        async (pos) => {
-          const { latitude, longitude } = pos.coords;
-          localStorage.setItem('user_lat', latitude);
-          localStorage.setItem('user_lon', longitude);
-          try {
-            const geo = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=bn`);
-            const data = await geo.json();
-            const city = data.city || data.locality || "আপনার এলাকা";
-            localStorage.setItem('user_city', city);
-            locText.innerText = city;
-          } catch (e) {
-            locText.innerText = "GPS সক্রিয়";
+      await window.resolveUserLocation({
+        forceGPS,
+        onStatus: (status) => {
+          if (status.type === 'searching') {
+            if (locText) locText.innerText = "GPS খোঁজা হচ্ছে...";
+          } else if (status.type === 'ip') {
+            setLocationBadge(`${status.city} (IP)`);
+          } else {
+            setLocationBadge(status.city, status.type === 'cached');
           }
-          fetchTimings(latitude, longitude);
         },
-        () => fetchByIP()
-      );
-    }
-
-    async function fetchByIP() {
-      try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 2500);
-
-        const res = await fetch('https://ipwho.is/', { signal: controller.signal });
-        clearTimeout(timeoutId);
-        const data = await res.json();
-
-        if (data && data.success && data.latitude && data.longitude) {
-          document.getElementById('location-text').innerText = (data.city || "বাংলাদেশ") + " (IP)";
-          fetchTimings(data.latitude, data.longitude);
-          return;
-        }
-      } catch (e) {}
-
-      // Fallback default Dhaka
-      document.getElementById('location-text').innerText = "ঢাকা (ডিফল্ট)";
-      fetchTimings(23.8103, 90.4125);
+        onResolved: (lat, lon) => fetchTimings(lat, lon)
+      });
     }
 
     async function fetchTimings(lat, lon) {
       try {
-        const res = await fetch(`https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lon}&method=1&school=${selectedSchool}`);
-        const data = await res.json();
-        if (data.code === 200) {
-          currentTimings = data.data.timings;
+        const payload = await window.fetchAlAdhanTimings(lat, lon, selectedSchool);
+        if (payload) {
+          currentTimings = payload.timings;
           localStorage.setItem('prayer_timings', JSON.stringify(currentTimings));
           renderPrayerCards(currentTimings);
 
           // Update Hijri date
-          if (data.data.date && data.data.date.hijri) {
-            const hijriFormatted = window.formatHijriDate(data.data.date.hijri);
+          if (payload.date && payload.date.hijri) {
+            const hijriFormatted = window.formatHijriDate(payload.date.hijri);
             localStorage.setItem('deen_hijri_date', hijriFormatted);
             const badge = document.getElementById('hijri-date-badge');
             if (badge) badge.innerText = `🌙 ${hijriFormatted}`;
@@ -380,12 +324,7 @@
     }
 
     function formatTime(t24) {
-      if (!t24) return "--:--";
-      const [h24, m] = t24.split(':');
-      let h = parseInt(h24);
-      const ampm = h >= 12 ? 'PM' : 'AM';
-      h = h % 12 || 12;
-      return `${window.toBengaliNumerals(h)}:${window.toBengaliNumerals(m)} ${ampm}`;
+      return window.formatPrayerTimeBn(t24);
     }
 
     // Suhoor & Iftar Countdown Timer
@@ -566,7 +505,7 @@
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
-            <span>${d.name}</span>
+            <span>${window.escapeHTML(d.name)}</span>
             <svg class="w-3 h-3 ml-1 opacity-70" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
           `;
         }

@@ -7,19 +7,8 @@
   <link rel="icon" type="image/x-icon" href="favicon/deenislam.ico">
   <meta name="description" content="আপনার সংরক্ষিত কুরআন আয়াত, হাদিস, দো'আ, আল্লাহর নাম ও মিডিয়া বুকমার্ক।">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&family=Amiri&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/tailwind.min.css">
   <script src="js/theme.js"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: { primary: '#059669', secondary: '#d97706' },
-          fontFamily: { bengali: ['Noto Sans Bengali', 'sans-serif'], arabic: ['Amiri', 'serif'] }
-        }
-      }
-    }
-  </script>
   <style>
     .bg-islamic-pattern {
       background-image: radial-gradient(rgba(5, 150, 105, 0.04) 1px, transparent 1px);
@@ -217,93 +206,126 @@
       }
     }
 
+    function sanitizeBookmarkUrl(rawUrl) {
+      if (!rawUrl || typeof rawUrl !== 'string') return '';
+      const trimmed = rawUrl.trim();
+      if (/^(javascript|data|vbscript):/i.test(trimmed)) return '';
+      if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) return '';
+      return trimmed;
+    }
+
     function createStandardCard(item) {
       const card = document.createElement('div');
       card.className = "bg-white dark:bg-[#0b2018] p-5 md:p-6 rounded-2xl shadow-xs border border-stone-200/80 dark:border-[#1a3b2e] relative group transition-all hover:border-emerald-500/30";
+      const safeSubType = window.escapeHTML(item.subType || (item.type === 'quran' ? 'কুরআন' : 'হাদিস'));
+      const safeTitle = window.escapeHTML(item.title || '');
+      const safeArabic = window.escapeHTML(item.arabic || '');
+      const safeText = window.escapeHTML(item.text || '');
+      const safeUrl = sanitizeBookmarkUrl(item.url);
+
       card.innerHTML = `
         <div class="flex justify-between items-start mb-3">
           <span class="px-2.5 py-0.5 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 rounded-md text-[11px] font-semibold border border-emerald-500/20">
-            ${item.subType || (item.type === 'quran' ? 'কুরআন' : 'হাদিস')}
+            ${safeSubType}
           </span>
           <div class="flex items-center space-x-1">
-            <button onclick="window.copyToClipboard('${(item.text || '').replace(/'/g, "\\'")}')" class="p-1.5 text-slate-400 hover:text-emerald-600 transition-colors rounded-lg hover:bg-stone-100 dark:hover:bg-[#102b20]" title="কপি করুন">
+            <button class="copy-bm-btn p-1.5 text-slate-400 hover:text-emerald-600 transition-colors rounded-lg hover:bg-stone-100 dark:hover:bg-[#102b20]" title="কপি করুন">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" /></svg>
             </button>
-            <button onclick="removeBookmark('${item.key}')" class="p-1.5 text-rose-400 hover:text-rose-600 transition-colors rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/30" title="বুকমার্ক মুছুন">
+            <button class="remove-bm-btn p-1.5 text-rose-400 hover:text-rose-600 transition-colors rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/30" title="বুকমার্ক মুছুন">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" /></svg>
             </button>
           </div>
         </div>
-        <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2">${item.title}</h3>
-        ${item.arabic ? `<p class="text-right text-xl md:text-2xl font-arabic leading-loose text-slate-900 dark:text-[#f4f7f5] mb-3 py-2.5 px-3 bg-stone-50/70 dark:bg-[#102b20]/60 rounded-xl border border-stone-200/60 dark:border-[#1a3b2e]/60 font-medium" dir="rtl">${item.arabic}</p>` : ''}
-        <p class="text-slate-600 dark:text-[#9ab3a8] leading-relaxed mb-4 text-xs md:text-sm font-bengali-content">${item.text}</p>
-        ${item.url ? `<a href="${item.url}" class="inline-flex items-center text-emerald-700 dark:text-emerald-400 font-semibold text-xs hover:underline bg-emerald-50/60 dark:bg-emerald-950/40 px-3 py-1 rounded-md border border-emerald-500/20">বিস্তারিত পড়ুন <span class="ml-1">→</span></a>` : ''}
+        <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2">${safeTitle}</h3>
+        ${safeArabic ? `<p class="text-right text-xl md:text-2xl font-arabic leading-loose text-slate-900 dark:text-[#f4f7f5] mb-3 py-2.5 px-3 bg-stone-50/70 dark:bg-[#102b20]/60 rounded-xl border border-stone-200/60 dark:border-[#1a3b2e]/60 font-medium" dir="rtl">${safeArabic}</p>` : ''}
+        <p class="text-slate-600 dark:text-[#9ab3a8] leading-relaxed mb-4 text-xs md:text-sm font-bengali-content">${safeText}</p>
+        ${safeUrl ? `<a href="${window.escapeHTML(safeUrl)}" class="inline-flex items-center text-emerald-700 dark:text-emerald-400 font-semibold text-xs hover:underline bg-emerald-50/60 dark:bg-emerald-950/40 px-3 py-1 rounded-md border border-emerald-500/20">বিস্তারিত পড়ুন <span class="ml-1">→</span></a>` : ''}
       `;
+      card.querySelector('.copy-bm-btn').onclick = () => window.copyToClipboard(item.text || '');
+      card.querySelector('.remove-bm-btn').onclick = () => removeBookmark(item.key);
       return card;
     }
 
     function createDuaCard(item) {
       const card = document.createElement('div');
       card.className = "bg-white dark:bg-[#0b2018] p-5 md:p-6 rounded-2xl shadow-xs border border-stone-200/80 dark:border-[#1a3b2e] relative group transition-all hover:border-emerald-500/30";
+      const safeSubType = window.escapeHTML(item.subType || 'দৈনন্দিন');
+      const safeTitle = window.escapeHTML(item.title || '');
+      const safeArabic = window.escapeHTML(item.arabic || '');
+      const safePronunciation = window.escapeHTML(item.pronunciation || '');
+      const safeText = window.escapeHTML(item.text || '');
+      const safeReference = window.escapeHTML(item.reference || '');
+
       card.innerHTML = `
         <div class="flex justify-between items-start mb-3">
           <span class="px-2.5 py-0.5 bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 rounded-md text-[11px] font-semibold border border-teal-500/20">
-            দো'আ • ${item.subType || 'দৈনন্দিন'}
+            দো'আ • ${safeSubType}
           </span>
           <div class="flex items-center space-x-1">
-            <button onclick="window.copyToClipboard('${(item.arabic || '') + ' - ' + (item.text || '')}')" class="p-1.5 text-slate-400 hover:text-emerald-600 transition-colors rounded-lg hover:bg-stone-100 dark:hover:bg-[#102b20]" title="কপি করুন">
+            <button class="copy-bm-btn p-1.5 text-slate-400 hover:text-emerald-600 transition-colors rounded-lg hover:bg-stone-100 dark:hover:bg-[#102b20]" title="কপি করুন">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" /></svg>
             </button>
-            <button onclick="removeBookmark('${item.key}')" class="p-1.5 text-rose-400 hover:text-rose-600 transition-colors rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/30" title="বুকমার্ক মুছুন">
+            <button class="remove-bm-btn p-1.5 text-rose-400 hover:text-rose-600 transition-colors rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/30" title="বুকমার্ক মুছুন">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" /></svg>
             </button>
           </div>
         </div>
-        <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2">${item.title}</h3>
-        ${item.arabic ? `<p class="text-right text-xl md:text-2xl font-arabic leading-loose text-slate-900 dark:text-[#f4f7f5] mb-3 py-2.5 px-3 bg-stone-50/70 dark:bg-[#102b20]/60 rounded-xl border border-stone-200/60 dark:border-[#1a3b2e]/60 font-medium" dir="rtl">${item.arabic}</p>` : ''}
-        ${item.pronunciation ? `<p class="text-xs text-slate-500 dark:text-[#9ab3a8] italic mb-2 leading-relaxed">উচ্চারণ: ${item.pronunciation}</p>` : ''}
-        <p class="text-slate-600 dark:text-[#9ab3a8] text-xs md:text-sm leading-relaxed mb-3">অর্থ: ${item.text}</p>
+        <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2">${safeTitle}</h3>
+        ${safeArabic ? `<p class="text-right text-xl md:text-2xl font-arabic leading-loose text-slate-900 dark:text-[#f4f7f5] mb-3 py-2.5 px-3 bg-stone-50/70 dark:bg-[#102b20]/60 rounded-xl border border-stone-200/60 dark:border-[#1a3b2e]/60 font-medium" dir="rtl">${safeArabic}</p>` : ''}
+        ${safePronunciation ? `<p class="text-xs text-slate-500 dark:text-[#9ab3a8] italic mb-2 leading-relaxed">উচ্চারণ: ${safePronunciation}</p>` : ''}
+        <p class="text-slate-600 dark:text-[#9ab3a8] text-xs md:text-sm leading-relaxed mb-3">অর্থ: ${safeText}</p>
         <div class="flex justify-between items-center pt-2.5 border-t border-stone-100 dark:border-[#1a3b2e]">
-          <span class="text-[11px] text-slate-400">${item.reference || ''}</span>
+          <span class="text-[11px] text-slate-400">${safeReference}</span>
           <a href="dua.html" class="text-xs text-emerald-700 dark:text-emerald-400 font-semibold hover:underline">সকল দো'আ দেখুন →</a>
         </div>
       `;
+      card.querySelector('.copy-bm-btn').onclick = () => window.copyToClipboard(`${item.arabic || ''} - ${item.text || ''}`);
+      card.querySelector('.remove-bm-btn').onclick = () => removeBookmark(item.key);
       return card;
     }
 
     function createAllahNameCard(item) {
       const card = document.createElement('div');
       card.className = "bg-white dark:bg-[#0b2018] p-5 md:p-6 rounded-2xl shadow-xs border border-stone-200/80 dark:border-[#1a3b2e] relative group transition-all hover:border-emerald-500/30";
+      const safeTitle = window.escapeHTML(item.title || '');
+      const safeMeaning = window.escapeHTML(item.meaning || '');
+      const safeArabic = window.escapeHTML(item.arabic || '');
+      const safeText = window.escapeHTML(item.text || '');
+
       card.innerHTML = `
         <div class="flex justify-between items-start mb-3">
           <span class="px-2.5 py-0.5 bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 rounded-md text-[11px] font-semibold border border-amber-500/20">
-            আল্লাহর নাম • #${window.toBengaliNumerals(item.id || '')}
+            আল্লাহর নাম • #${window.escapeHTML(window.toBengaliNumerals(item.id || ''))}
           </span>
-          <button onclick="removeBookmark('${item.key}')" class="p-1.5 text-rose-400 hover:text-rose-600 transition-colors rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/30" title="বুকমার্ক মুছুন">
+          <button class="remove-bm-btn p-1.5 text-rose-400 hover:text-rose-600 transition-colors rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/30" title="বুকমার্ক মুছুন">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" /></svg>
           </button>
         </div>
         <div class="flex items-center justify-between mb-3">
           <div>
-            <h3 class="text-lg font-bold text-slate-900 dark:text-white">${item.title}</h3>
-            <p class="text-xs text-slate-500 dark:text-[#9ab3a8] mt-0.5">${item.meaning || ''}</p>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">${safeTitle}</h3>
+            <p class="text-xs text-slate-500 dark:text-[#9ab3a8] mt-0.5">${safeMeaning}</p>
           </div>
-          <span class="font-arabic text-2xl text-emerald-700 dark:text-emerald-400 py-1.5 px-3 bg-stone-50/70 dark:bg-[#102b20]/60 rounded-xl border border-stone-200/60 dark:border-[#1a3b2e]/60" dir="rtl">${item.arabic}</span>
+          <span class="font-arabic text-2xl text-emerald-700 dark:text-emerald-400 py-1.5 px-3 bg-stone-50/70 dark:bg-[#102b20]/60 rounded-xl border border-stone-200/60 dark:border-[#1a3b2e]/60" dir="rtl">${safeArabic}</span>
         </div>
-        <p class="text-slate-600 dark:text-[#9ab3a8] text-xs md:text-sm leading-relaxed mb-3">${item.text || ''}</p>
+        <p class="text-slate-600 dark:text-[#9ab3a8] text-xs md:text-sm leading-relaxed mb-3">${safeText}</p>
         <div class="pt-2.5 border-t border-stone-100 dark:border-[#1a3b2e] flex justify-end">
           <a href="allah-names.html" class="text-xs text-emerald-700 dark:text-emerald-400 font-semibold hover:underline">৯৯টি নামের তালিকায় যান →</a>
         </div>
       `;
+      card.querySelector('.remove-bm-btn').onclick = () => removeBookmark(item.key);
       return card;
     }
 
     function createMediaCard(item) {
       const card = document.createElement('div');
-      const thumbUrl = `https://img.youtube.com/vi/${item.id}/hqdefault.jpg`;
+      const safeId = encodeURIComponent(String(item.id || '').replace(/[^a-zA-Z0-9_-]/g, ''));
+      const thumbUrl = `https://img.youtube.com/vi/${safeId}/hqdefault.jpg`;
+      const safeTitle = window.escapeHTML(item.title || '');
       card.className = "bg-white dark:bg-[#0b2018] rounded-2xl overflow-hidden shadow-xs border border-stone-200/80 dark:border-[#1a3b2e] group hover:border-emerald-500/30 transition-all";
       card.innerHTML = `
-        <div class="aspect-video relative overflow-hidden cursor-pointer" onclick="window.location.href='media.html?id=${item.id}'">
+        <div class="media-thumb aspect-video relative overflow-hidden cursor-pointer">
           <img src="${thumbUrl}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
           <div class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
             <div class="w-10 h-10 bg-emerald-600 text-white rounded-full flex items-center justify-center shadow-lg">
@@ -312,10 +334,12 @@
           </div>
         </div>
         <div class="p-4">
-          <h3 class="font-bold text-slate-900 dark:text-white line-clamp-1 mb-3 text-xs md:text-sm">${item.title}</h3>
-          <button onclick="removeBookmark('${item.key}')" class="w-full py-1.5 bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 rounded-lg font-semibold text-xs hover:bg-rose-600 hover:text-white transition-all border border-rose-200 dark:border-rose-900/40">বুকমার্ক মুছুন</button>
+          <h3 class="font-bold text-slate-900 dark:text-white line-clamp-1 mb-3 text-xs md:text-sm">${safeTitle}</h3>
+          <button class="remove-bm-btn w-full py-1.5 bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 rounded-lg font-semibold text-xs hover:bg-rose-600 hover:text-white transition-all border border-rose-200 dark:border-rose-900/40">বুকমার্ক মুছুন</button>
         </div>
       `;
+      card.querySelector('.media-thumb').onclick = () => { window.location.href = `media.html?id=${safeId}`; };
+      card.querySelector('.remove-bm-btn').onclick = () => removeBookmark(item.key);
       return card;
     }
 
@@ -351,6 +375,11 @@
         'deen_arabic_font_size',
         'deen_bengali_font_size',
         'quran_reciter',
+        'selected_reciter',
+        'user_city',
+        'user_lat',
+        'user_lon',
+        'user_offset',
         'deen_selected_district'
       ];
       const settings = {};
@@ -424,6 +453,11 @@
               'deen_arabic_font_size',
               'deen_bengali_font_size',
               'quran_reciter',
+              'selected_reciter',
+              'user_city',
+              'user_lat',
+              'user_lon',
+              'user_offset',
               'deen_selected_district'
             ]);
             Object.entries(parsed.settings).forEach(([k, v]) => {

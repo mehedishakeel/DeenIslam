@@ -36,6 +36,23 @@ class AudioService extends ChangeNotifier {
           cb();
         }
         break;
+      case 'onPaused':
+        _isLoading = false;
+        _isPlaying = false;
+        notifyListeners();
+        break;
+      case 'onResumed':
+        _isLoading = false;
+        _isPlaying = true;
+        notifyListeners();
+        break;
+      case 'onStopped':
+        _onCompletedCallback = null;
+        _isLoading = false;
+        _isPlaying = false;
+        _currentUrl = null;
+        notifyListeners();
+        break;
       case 'onError':
         _isLoading = false;
         _isPlaying = false;
@@ -46,6 +63,8 @@ class AudioService extends ChangeNotifier {
 
   Future<void> playUrl(
     String url, {
+    String? title,
+    String? subtitle,
     VoidCallback? onCompleted,
   }) async {
     _currentUrl = url;
@@ -54,7 +73,11 @@ class AudioService extends ChangeNotifier {
     _onCompletedCallback = onCompleted;
     notifyListeners();
     try {
-      await _channel.invokeMethod('playUrl', {'url': url});
+      await _channel.invokeMethod('playUrl', {
+        'url': url,
+        if (title != null) 'title': title,
+        if (subtitle != null) 'subtitle': subtitle,
+      });
     } catch (_) {
       _isLoading = false;
       _isPlaying = false;

@@ -93,23 +93,33 @@ class HadithRepository {
     return getOfflineHadithsForBook(slug);
   }
 
-  /// Fetch from CDN API and cache locally (up to 150 hadiths per book for fast offline access)
+  /// Fetch full book (Bengali + Arabic) from CDN API and cache locally to file storage
   static Future<List<HadithItem>> syncBookFromApi(String slug) async {
     final book = getBookBySlug(slug);
     final client = HttpClient();
-    client.connectionTimeout = const Duration(seconds: 12);
+    client.connectionTimeout = const Duration(seconds: 20);
+
+    Future<String?> fetchBody(String editionPrefix) async {
+      try {
+        final uri = Uri.parse(
+          'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/$editionPrefix-$slug.json',
+        );
+        final req = await client.getUrl(uri);
+        final res = await req.close();
+        if (res.statusCode != 200) return null;
+        return await res.transform(utf8.decoder).join();
+      } catch (_) {
+        return null;
+      }
+    }
 
     try {
-      final benUri = Uri.parse(
-        'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ben-$slug.json',
-      );
-      final benReq = await client.getUrl(benUri);
-      final benRes = await benReq.close();
-      if (benRes.statusCode != 200) {
+      final results = await Future.wait([fetchBody('ben'), fetchBody('ara')]);
+      final benBody = results[0];
+      if (benBody == null) {
         return getOfflineHadithsForBook(slug);
       }
 
-      final benBody = await benRes.transform(utf8.decoder).join();
       final benJson = jsonDecode(benBody) as Map<String, dynamic>;
       final rawList = (benJson['hadiths'] as List<dynamic>? ?? []);
 
@@ -117,6 +127,23 @@ class HadithRepository {
       final arabicLookup = <int, String>{
         for (final item in offlineDefaults) item.hadithNumber: item.arabic,
       };
+
+      final araBody = results[1];
+      if (araBody != null) {
+        try {
+          final araJson = jsonDecode(araBody) as Map<String, dynamic>;
+          final araList = (araJson['hadiths'] as List<dynamic>? ?? []);
+          for (final entry in araList) {
+            if (entry is! Map<String, dynamic>) continue;
+            final rawNum = entry['hadithnumber'];
+            final hNum = rawNum is int ? rawNum : int.tryParse(rawNum?.toString() ?? '');
+            final arText = (entry['text'] as String? ?? '').trim();
+            if (hNum != null && arText.isNotEmpty) {
+              arabicLookup[hNum] = arText;
+            }
+          }
+        } catch (_) {}
+      }
 
       final items = <HadithItem>[];
       for (final entry in rawList) {
@@ -148,8 +175,6 @@ class HadithRepository {
             grade: grade,
           ),
         );
-
-        if (items.length >= 120) break;
       }
 
       if (items.isNotEmpty) {

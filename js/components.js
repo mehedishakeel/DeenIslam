@@ -148,8 +148,8 @@ window.initRecentSearch = (inputId, storageKey) => {
             </div>
             <div class="flex flex-wrap gap-2">
                 ${searches.map(s => `
-                    <button class="recent-item px-3 py-1.5 bg-slate-50 dark:bg-[#102b20] rounded-full text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 hover:text-primary transition-all">
-                        ${s}
+                    <button class="recent-item px-3 py-1.5 bg-slate-50 dark:bg-[#102b20] rounded-full text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 hover:text-primary transition-all" data-query="${window.escapeHTML(s)}">
+                        ${window.escapeHTML(s)}
                     </button>
                 `).join('')}
             </div>
@@ -523,7 +523,7 @@ const ALL_114_SURAHS = [
     [76, "আল-ইনসান", "Al-Insan", "الإنسان"],
     [77, "আল-মুরসালাত", "Al-Mursalat", "المرسلات"],
     [78, "আন-নাবা", "An-Naba", "النبأ"],
-    [79, "আন-নাযিআত", "An-Nazi'at", "الনাزعات"],
+    [79, "আন-নাযিআত", "An-Nazi'at", "النازعات"],
     [80, "আবাসা", "Abasa", "عبس"],
     [81, "আত-তাকবীর", "At-Takwir", "التكوير"],
     [82, "আল-ইনফিতার", "Al-Infitar", "الانفطار"],
@@ -552,10 +552,10 @@ const ALL_114_SURAHS = [
     [105, "আল-ফিল", "Al-Fil", "الفيل"],
     [106, "কুরাইশ", "Quraysh", "قريش"],
     [107, "আল-মাউন", "Al-Ma'un", "الماعون"],
-    [108, "আল-কাউসার", "Al-Kawthar", "الکوثر"],
+    [108, "আল-কাউসার", "Al-Kawthar", "الكوثر"],
     [109, "আল-কাফিরুন", "Al-Kafirun", "الكافرون"],
     [110, "আন-নাসর", "An-Nasr", "النصر"],
-    [111, "আল-লাহাব", "Al-Masad", "المসদ"],
+    [111, "আল-লাহাব", "Al-Masad", "المسد"],
     [112, "আল-ইখলাস", "Al-Ikhlas", "الإخلاص"],
     [113, "আল-ফালাক", "Al-Falaq", "الفلق"],
     [114, "আন-নাস", "An-Nas", "الناس"]
@@ -880,9 +880,10 @@ window.openDistrictSelector = (callback) => {
         grid.innerHTML = filtered.map(d => {
             const isSelected = d.name === currentCity;
             const offsetSign = d.offset > 0 ? `+${window.toBengaliNumerals(d.offset)}` : (d.offset < 0 ? window.toBengaliNumerals(d.offset) : '০');
+            const safeName = window.escapeHTML(d.name);
             return `
-                <button class="district-select-btn p-2.5 rounded-xl border text-left transition-all flex items-center justify-between ${isSelected ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 text-primary font-bold' : 'border-stone-200/80 dark:border-[#1a3b2e] hover:border-emerald-500/40 hover:bg-stone-50 dark:hover:bg-[#102b20]/60 text-slate-700 dark:text-slate-300 font-medium'}" data-name="${d.name}">
-                    <span class="text-xs truncate">${d.name}</span>
+                <button class="district-select-btn p-2.5 rounded-xl border text-left transition-all flex items-center justify-between ${isSelected ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 text-primary font-bold' : 'border-stone-200/80 dark:border-[#1a3b2e] hover:border-emerald-500/40 hover:bg-stone-50 dark:hover:bg-[#102b20]/60 text-slate-700 dark:text-slate-300 font-medium'}" data-name="${safeName}">
+                    <span class="text-xs truncate">${safeName}</span>
                     <span class="text-[10px] font-mono opacity-60 ml-1">(${offsetSign} মি.)</span>
                 </button>
             `;
@@ -1544,9 +1545,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 <!-- Ornamental Islamic Divider -->
                 <div class="flex items-center justify-center my-3 opacity-75">
-                    <div class="h-[1px] w-12 sm:w-16 border-t" style="${dividerColor}"></div>
-                    <span class="mx-3 text-[11px] sm:text-xs tracking-widest font-serif" style="${dividerColor}">❖ ۞ ❖</span>
-                    <div class="h-[1px] w-12 sm:w-16 border-t" style="${dividerColor}"></div>
+                    <div class="h-[1px] w-12 sm:w-16 border-t" style="border-color: ${dividerColor};"></div>
+                    <span class="mx-3 text-[11px] sm:text-xs tracking-widest font-serif" style="color: ${dividerColor};">❖ ۞ ❖</span>
+                    <div class="h-[1px] w-12 sm:w-16 border-t" style="border-color: ${dividerColor};"></div>
                 </div>
 
                 <!-- Bengali Translation -->

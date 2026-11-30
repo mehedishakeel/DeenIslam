@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'dart:io';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class BookmarkItem {
@@ -160,10 +162,52 @@ class StorageService {
     );
   }
 
-  // --- Offline Surah Cache ---
+  static const MethodChannel _storageChannel =
+      MethodChannel('com.mehedishakeel.deenislam/storage');
+  static String? _cachedBaseDirPath;
+  static String? _testOverrideDirPath;
+
+  /// Override cache directory in unit tests to verify file-based caching without platform channels.
+  static void setTestCacheDirectoryPath(String? path) {
+    _testOverrideDirPath = path;
+    _cachedBaseDirPath = null;
+  }
+
+  static Future<Directory?> _getCacheDir() async {
+    try {
+      String? basePath = _testOverrideDirPath ?? _cachedBaseDirPath;
+      if (basePath == null) {
+        basePath = await _storageChannel.invokeMethod<String>('getFilesDir');
+        _cachedBaseDirPath = basePath;
+      }
+      if (basePath == null || basePath.isEmpty) return null;
+      final dir = Directory('$basePath${Platform.pathSeparator}deen_cache');
+      if (!await dir.exists()) {
+        await dir.create(recursive: true);
+      }
+      return dir;
+    } on MissingPluginException {
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  // --- Offline Surah Cache (File-backed with SharedPreferences fallback) ---
   static String _surahCacheKey(int surahNumber) => 'deen_surah_cache_v1_$surahNumber';
 
   static Future<List<Map<String, dynamic>>?> getCachedSurahAyahs(int surahNumber) async {
+    final cacheDir = await _getCacheDir();
+    if (cacheDir != null) {
+      final file = File('${cacheDir.path}${Platform.pathSeparator}surah_$surahNumber.json');
+      if (await file.exists()) {
+        try {
+          final decoded = jsonDecode(await file.readAsString()) as List<dynamic>;
+          return decoded.cast<Map<String, dynamic>>();
+        } catch (_) {}
+      }
+    }
+
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_surahCacheKey(surahNumber));
     if (raw == null) return null;
@@ -179,15 +223,38 @@ class StorageService {
     int surahNumber,
     List<Map<String, dynamic>> ayahsJson,
   ) async {
+    final encoded = jsonEncode(ayahsJson);
+    final cacheDir = await _getCacheDir();
+    if (cacheDir != null) {
+      final file = File('${cacheDir.path}${Platform.pathSeparator}surah_$surahNumber.json');
+      await file.writeAsString(encoded);
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_surahCacheKey(surahNumber));
+      return;
+    }
+
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_surahCacheKey(surahNumber), jsonEncode(ayahsJson));
+    await prefs.setString(_surahCacheKey(surahNumber), encoded);
   }
 
   static Future<Set<int>> getOfflineCachedSurahNumbers() async {
-    final prefs = await SharedPreferences.getInstance();
-    final keys = prefs.getKeys();
     final result = <int>{1, 103, 108, 112, 113, 114}; // Built-in offline Surahs
-    for (final k in keys) {
+    final cacheDir = await _getCacheDir();
+    if (cacheDir != null && await cacheDir.exists()) {
+      await for (final entity in cacheDir.list()) {
+        if (entity is File) {
+          final name = entity.uri.pathSegments.last;
+          final match = RegExp(r'^surah_(\d+)\.json$').firstMatch(name);
+          if (match != null) {
+            final parsed = int.tryParse(match.group(1)!);
+            if (parsed != null) result.add(parsed);
+          }
+        }
+      }
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    for (final k in prefs.getKeys()) {
       if (k.startsWith('deen_surah_cache_v1_')) {
         final numStr = k.replaceFirst('deen_surah_cache_v1_', '');
         final parsed = int.tryParse(numStr);
@@ -197,10 +264,74 @@ class StorageService {
     return result;
   }
 
-  // --- Offline Hadith Cache ---
+  // --- Offline Tafsir Cache ---
+  static String _tafsirCacheKey(int surahNumber) => 'deen_tafsir_bn_v1_$surahNumber';
+
+  static Future<Map<int, String>?> getCachedTafsir(int surahNumber) async {
+    String? raw;
+    final cacheDir = await _getCacheDir();
+    if (cacheDir != null) {
+      final file = File('${cacheDir.path}${Platform.pathSeparator}tafsir_$surahNumber.json');
+      if (await file.exists()) {
+        try {
+          raw = await file.readAsString();
+        } catch (_) {}
+      }
+    }
+    if (raw == null) {
+      final prefs = await SharedPreferences.getInstance();
+      raw = prefs.getString(_tafsirCacheKey(surahNumber));
+    }
+    if (raw == null) return null;
+    try {
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      final result = <int, String>{};
+      decoded.forEach((k, v) {
+        final ayahNum = int.tryParse(k);
+        if (ayahNum != null && v is String && v.isNotEmpty) {
+          result[ayahNum] = v;
+        }
+      });
+      return result;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<void> saveCachedTafsir(
+    int surahNumber,
+    Map<int, String> tafsirMap,
+  ) async {
+    if (tafsirMap.isEmpty) return;
+    final stringKeyMap = <String, String>{
+      for (final e in tafsirMap.entries) e.key.toString(): e.value,
+    };
+    final encoded = jsonEncode(stringKeyMap);
+    final cacheDir = await _getCacheDir();
+    if (cacheDir != null) {
+      final file = File('${cacheDir.path}${Platform.pathSeparator}tafsir_$surahNumber.json');
+      await file.writeAsString(encoded);
+      return;
+    }
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_tafsirCacheKey(surahNumber), encoded);
+  }
+
+  // --- Offline Hadith Cache (File-backed with SharedPreferences fallback) ---
   static String _hadithCacheKey(String slug) => 'deen_hadith_cache_v1_$slug';
 
   static Future<List<Map<String, dynamic>>?> getCachedHadiths(String slug) async {
+    final cacheDir = await _getCacheDir();
+    if (cacheDir != null) {
+      final file = File('${cacheDir.path}${Platform.pathSeparator}hadith_$slug.json');
+      if (await file.exists()) {
+        try {
+          final decoded = jsonDecode(await file.readAsString()) as List<dynamic>;
+          return decoded.cast<Map<String, dynamic>>();
+        } catch (_) {}
+      }
+    }
+
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_hadithCacheKey(slug));
     if (raw == null) return null;
@@ -216,11 +347,26 @@ class StorageService {
     String slug,
     List<Map<String, dynamic>> hadithsJson,
   ) async {
+    final encoded = jsonEncode(hadithsJson);
+    final cacheDir = await _getCacheDir();
+    if (cacheDir != null) {
+      final file = File('${cacheDir.path}${Platform.pathSeparator}hadith_$slug.json');
+      await file.writeAsString(encoded);
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_hadithCacheKey(slug));
+      return;
+    }
+
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_hadithCacheKey(slug), jsonEncode(hadithsJson));
+    await prefs.setString(_hadithCacheKey(slug), encoded);
   }
 
   static Future<bool> isHadithBookCached(String slug) async {
+    final cacheDir = await _getCacheDir();
+    if (cacheDir != null) {
+      final file = File('${cacheDir.path}${Platform.pathSeparator}hadith_$slug.json');
+      if (await file.exists()) return true;
+    }
     final prefs = await SharedPreferences.getInstance();
     return prefs.containsKey(_hadithCacheKey(slug));
   }

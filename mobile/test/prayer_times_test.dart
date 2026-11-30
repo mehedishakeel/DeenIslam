@@ -55,5 +55,15 @@ void main() {
       final junFajrMins = jun.fajr.hour * 60 + jun.fajr.minute;
       expect(novFajrMins > junFajrMins + 45, isTrue);
     });
+
+    test('All 64 districts have coordinates and realistic WNW Qibla bearings', () {
+      expect(PrayerTimesModel.allDistrictCoords.length, 64);
+      for (final district in PrayerTimesModel.allDistrictOffsets.keys) {
+        expect(PrayerTimesModel.allDistrictCoords.containsKey(district), isTrue);
+        final bearing = PrayerTimesModel.calculateQiblaBearing(district);
+        expect(bearing >= 274.0 && bearing <= 281.0, isTrue,
+            reason: 'Qibla bearing $bearing for $district out of Bangladesh range');
+      }
+    });
   });
 }

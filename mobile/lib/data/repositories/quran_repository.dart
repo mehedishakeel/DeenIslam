@@ -186,8 +186,13 @@ class QuranRepository {
     }
   }
 
-  /// Fetch Bengali Mokhtasar Tafsir map (ayahNumber -> explanation)
+  /// Fetch Bengali Mokhtasar Tafsir map (ayahNumber -> explanation) with offline file cache
   static Future<Map<int, String>> fetchBengaliTafsir(int surahNumber) async {
+    final cached = await StorageService.getCachedTafsir(surahNumber);
+    if (cached != null && cached.isNotEmpty) {
+      return cached;
+    }
+
     final client = HttpClient();
     client.connectionTimeout = const Duration(seconds: 12);
     try {
@@ -212,6 +217,9 @@ class QuranRepository {
           }
         }
       }
+      if (map.isNotEmpty) {
+        await StorageService.saveCachedTafsir(surahNumber, map);
+      }
       return map;
     } catch (_) {
       return {};
@@ -220,7 +228,7 @@ class QuranRepository {
     }
   }
 
-  /// Batch download Al-Fatiha + Ampara (Surahs 78-114) for full offline reading
+  /// Batch download Al-Fatiha + Ampara (Surahs 78-114) and Tafsir for full offline reading
   static Future<int> batchDownloadAmpara({
     void Function(int current, int total)? onProgress,
   }) async {
@@ -230,6 +238,7 @@ class QuranRepository {
       final res = await fetchSurahFromApi(targets[i]);
       if (res != null && res.isNotEmpty) {
         savedCount++;
+        await fetchBengaliTafsir(targets[i]);
       }
       onProgress?.call(i + 1, targets.length);
     }

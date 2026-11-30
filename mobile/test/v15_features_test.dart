@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:deen_islam/core/services/notification_service.dart';
@@ -69,5 +70,35 @@ void main() {
       preMinutes: 15,
       hijriOffset: 0,
     );
+  });
+
+  test('StorageService persists Surah, Tafsir, and Hadith caches to files without SharedPreferences bloat', () async {
+    final tempDir = await Directory.systemTemp.createTemp('deenislam_cache_test_');
+    StorageService.setTestCacheDirectoryPath(tempDir.path);
+    addTearDown(() async {
+      StorageService.setTestCacheDirectoryPath(null);
+      if (await tempDir.exists()) {
+        await tempDir.delete(recursive: true);
+      }
+    });
+
+    await StorageService.saveCachedSurahAyahs(2, [
+      {'numberInSurah': 1, 'numberInQuran': 8, 'textArabic': 'الم', 'textBengali': 'আলিফ-লাম-মীম', 'audioUrl': ''}
+    ]);
+    final cachedSurah = await StorageService.getCachedSurahAyahs(2);
+    expect(cachedSurah, isNotNull);
+    expect(cachedSurah!.length, 1);
+    expect((await StorageService.getOfflineCachedSurahNumbers()).contains(2), true);
+
+    await StorageService.saveCachedTafsir(2, {1: 'হুরুফে মুকাত্তাআত'});
+    final cachedTafsir = await StorageService.getCachedTafsir(2);
+    expect(cachedTafsir?[1], 'হুরুফে মুকাত্তাআত');
+
+    await StorageService.saveCachedHadiths('bukhari', [
+      {'hadithNumber': 1, 'bookSlug': 'bukhari', 'bookNameBengali': 'সহীহ বুখারী', 'chapterTitle': 'ওহী', 'arabic': '', 'bengali': 'নিয়ত', 'narrator': 'উমর', 'grade': 'সহীহ'}
+    ]);
+    expect(await StorageService.isHadithBookCached('bukhari'), true);
+    final cachedHadiths = await StorageService.getCachedHadiths('bukhari');
+    expect(cachedHadiths?.length, 1);
   });
 }

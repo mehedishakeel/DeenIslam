@@ -9,26 +9,9 @@
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;700&family=Amiri&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/tailwind.min.css">
   <script src="js/theme.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            primary: '#059669', // Emerald 600
-            secondary: '#d97706', // Amber 600
-          },
-          fontFamily: {
-            bengali: ['Noto Sans Bengali', 'sans-serif'],
-            arabic: ['Amiri', 'serif'],
-          }
-        }
-      }
-    }
-  </script>
 
   <link rel="canonical" href="https://deenislam.org/surah.html">
   <!-- Open Graph / Facebook -->
@@ -377,7 +360,7 @@
             const data = await response.json();
             if (data.code === 200) {
                 reciterSelect.innerHTML = data.data.map(r => 
-                    `<option value="${r.identifier}" ${r.identifier === selectedReciter ? 'selected' : ''}>${r.englishName}</option>`
+                    `<option value="${window.escapeHTML(r.identifier)}" ${r.identifier === selectedReciter ? 'selected' : ''}>${window.escapeHTML(r.englishName)}</option>`
                 ).join('');
             }
         } catch (error) {
@@ -563,24 +546,28 @@
 
         verseCard.className = "verse-card bg-white dark:bg-[#0b2018] p-6 md:p-8 rounded-2xl border border-stone-200/90 dark:border-[#1a3b2e] hover:border-emerald-500/40 transition-all duration-200 relative group";
         
+        const safeArabic = window.escapeHTML(arabicText);
+        const safeBengali = window.escapeHTML(bengaliData.ayahs[index]?.text || '');
+        const safeAudioUrl = window.escapeHTML(audioData.ayahs[index]?.audio || '');
+
         verseCard.innerHTML = `
           <div class="flex flex-wrap justify-between items-center gap-3 mb-6 pb-4 border-b border-stone-100 dark:border-[#1a3b2e]">
             <div class="flex items-center space-x-2">
               <div class="w-8 h-8 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 rounded-lg flex items-center justify-center font-bold text-xs ring-1 ring-emerald-200/60 dark:ring-emerald-800/40">
                 ${toBengaliNumerals(ayah.numberInSurah)}
               </div>
-              <button onclick="handleVerseBookmark(event, ${index}, ${JSON.stringify(ayah).replace(/"/g, '&quot;')}, ${JSON.stringify(bengaliData.ayahs[index]).replace(/"/g, '&quot;')})" class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-lg text-xs font-semibold ${isBookmarked ? 'bg-emerald-600 text-white' : 'bg-stone-50 dark:bg-[#102b20] text-slate-700 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 hover:text-emerald-600'} border border-stone-200 dark:border-[#1a3b2e] transition-all bookmark-btn" data-key="${bookmarkKey}">
+              <button onclick="handleVerseBookmarkByIndex(event, ${index})" class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-lg text-xs font-semibold ${isBookmarked ? 'bg-emerald-600 text-white' : 'bg-stone-50 dark:bg-[#102b20] text-slate-700 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 hover:text-emerald-600'} border border-stone-200 dark:border-[#1a3b2e] transition-all bookmark-btn" data-key="${window.escapeHTML(bookmarkKey)}">
                 <span>${isBookmarked ? '★' : '☆'}</span>
                 <span>বুকমার্ক</span>
               </button>
             </div>
             
             <div class="flex items-center space-x-1.5">
-              <button id="play-btn-${index}" onclick="handleVersePlay('${audioData.ayahs[index].audio}', ${index})" class="inline-flex items-center space-x-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs active:scale-95 transition-all">
+              <button id="play-btn-${index}" onclick="handleVersePlay('${safeAudioUrl}', ${index})" class="inline-flex items-center space-x-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs active:scale-95 transition-all">
                 <span id="play-icon-${index}">▶</span>
                 <span>তেলাওয়াত</span>
               </button>
-              <button onclick="window.copyToClipboard('${ayah.text.replace(/'/g, "\\'")}\\n\\n${bengaliData.ayahs[index].text.replace(/'/g, "\\'")}')" class="p-1.5 rounded-lg border border-stone-200 dark:border-[#1a3b2e] text-slate-600 dark:text-[#9ab3a8] hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-all text-xs" title="কপি করুন">
+              <button onclick="copyVerseByIndex(${index})" class="p-1.5 rounded-lg border border-stone-200 dark:border-[#1a3b2e] text-slate-600 dark:text-[#9ab3a8] hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-all text-xs" title="কপি করুন">
                 📋
               </button>
               <button onclick="shareVerseAsImage(${index})" class="p-1.5 rounded-lg border border-stone-200 dark:border-[#1a3b2e] text-slate-600 dark:text-[#9ab3a8] hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-all text-xs" title="ছবি হিসেবে শেয়ার করুন">
@@ -589,10 +576,10 @@
             </div>
           </div>
           <div class="mb-6 text-right">
-            <p class="arabic-verse-text text-2xl md:text-4xl leading-[2.4] font-arabic text-slate-900 dark:text-white font-normal" dir="rtl">${arabicText}</p>
+            <p class="arabic-verse-text text-2xl md:text-4xl leading-[2.4] font-arabic text-slate-900 dark:text-white font-normal" dir="rtl">${safeArabic}</p>
           </div>
           <div class="border-t pt-5 border-stone-100 dark:border-[#1a3b2e]">
-            <p class="text-slate-700 dark:text-slate-300 text-base md:text-lg leading-relaxed font-medium font-bengali-content">${bengaliData.ayahs[index].text}</p>
+            <p class="text-slate-700 dark:text-slate-300 text-base md:text-lg leading-relaxed font-medium font-bengali-content">${safeBengali}</p>
             <div id="tafsir-box-${ayah.numberInSurah}" class="tafsir-box hidden mt-4 p-4 rounded-xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/70 dark:border-amber-800/40 text-xs sm:text-sm text-amber-950 dark:text-amber-200 leading-relaxed"></div>
           </div>
         `;
@@ -943,6 +930,22 @@
       document.getElementById('surah-name').innerText = "ত্রুটি হয়েছে";
       document.getElementById('verses-container').innerHTML = '<div class="text-center text-red-500 font-bold">তথ্য লোড করতে সমস্যা হচ্ছে।</div>';
     }
+
+    window.handleVerseBookmarkByIndex = (event, index) => {
+        const arabicAyah = allArabicAyahs[index] || allAyahs[index];
+        const bengaliAyah = allBengaliAyahs[index];
+        if (arabicAyah && bengaliAyah) {
+            window.handleVerseBookmark(event, index, arabicAyah, bengaliAyah);
+        }
+    };
+
+    window.copyVerseByIndex = (index) => {
+        const arabicAyah = allArabicAyahs[index] || allAyahs[index];
+        const bengaliAyah = allBengaliAyahs[index];
+        if (!arabicAyah && !bengaliAyah) return;
+        const text = `${arabicAyah?.text || ''}\n\n${bengaliAyah?.text || ''}`.trim();
+        window.copyToClipboard(text);
+    };
 
     window.handleVerseBookmark = (event, index, arabicAyah, bengaliAyah) => {
         const key = `quran_verse_${surahId}_${arabicAyah.numberInSurah}`;

@@ -123,6 +123,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     final url = 'https://everyayah.com/data/Alafasy_128kbps/00100$ayahNumber.mp3';
     await AudioService.instance.playUrl(
       url,
+      title: 'সূরা আল-ফাতিহা',
+      subtitle: 'আয়াত ${BengaliNumerals.toBengali(ayahNumber)} • মিশারী রাশিদ আল-আফাসি',
       onCompleted: () {
         if (!mounted || !_isPlayingQuran) return;
         _playFatihaAyah(ayahNumber + 1);

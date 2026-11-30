@@ -136,10 +136,13 @@ class NotificationService {
 
     await cancelAllPrayerAlarms();
 
+    final offsetMinutes = PrayerTimesModel.allDistrictOffsets[city] ?? 0;
+
     final scheduleTargets = <Map<String, dynamic>>[
       {
         'id': 1001,
         'preId': 2001,
+        'waqtKey': 'imsak',
         'key': 'সেহরি শেষ (ইমসাক)',
         'title': 'সেহরি শেষ ও ফজর প্রস্তুতি ($city)',
         'body': 'আজকের ফজর/সেহরির সময় হয়ে গেছে। নিয়ত করে নিন।',
@@ -148,6 +151,7 @@ class NotificationService {
       {
         'id': 1002,
         'preId': 2002,
+        'waqtKey': 'fajr',
         'key': 'ফজর',
         'title': 'ফজরের সালাতের সময় হয়েছে ($city)',
         'body': 'আস-সালাতু খাইরুম মিনান নাওম — ফজরের নামাজ আদায় করুন।',
@@ -156,6 +160,7 @@ class NotificationService {
       {
         'id': 1003,
         'preId': 2003,
+        'waqtKey': 'dhuhr',
         'key': 'যোহর',
         'title': 'যোহরের সালাতের সময় হয়েছে ($city)',
         'body': 'হাইয়্যা আলাস সালাহ — যোহরের নামাজের প্রস্তুতি নিন।',
@@ -164,6 +169,7 @@ class NotificationService {
       {
         'id': 1004,
         'preId': 2004,
+        'waqtKey': 'asr',
         'key': 'আসর',
         'title': 'আসরের সালাতের সময় হয়েছে ($city)',
         'body': 'সালাতুল উসতা বা আসরের নামাজের সময় হয়েছে।',
@@ -172,6 +178,7 @@ class NotificationService {
       {
         'id': 1005,
         'preId': 2005,
+        'waqtKey': 'maghrib',
         'key': 'মাগরিব (ইফতার)',
         'title': 'মাগরিব ও ইফতারের সময় হয়েছে ($city)',
         'body': 'আল্লাহুম্মা ইন্নি লাকা সুমতু — ইফতার ও মাগরিবের নামাজ আদায় করুন।',
@@ -180,6 +187,7 @@ class NotificationService {
       {
         'id': 1006,
         'preId': 2006,
+        'waqtKey': 'isha',
         'key': 'ইশা',
         'title': 'ইশার সালাতের সময় হয়েছে ($city)',
         'body': 'হাইয়্যা আলাস সালাহ — ইশার সালাত ও বিতর আদায় করুন।',
@@ -203,6 +211,9 @@ class NotificationService {
           'title': item['title'],
           'body': item['body'],
           'repeatDaily': true,
+          'waqtKey': item['waqtKey'],
+          'offsetMinutes': offsetMinutes,
+          'preMinutes': 0,
         });
 
         if (preMinutes > 0) {
@@ -214,6 +225,9 @@ class NotificationService {
               'title': '$key-এর $preMinutes মিনিট বাকি ($city)',
               'body': 'অল্প কিছুক্ষণের মধ্যেই $key ওয়াক্ত শুরু হবে। অযু করে প্রস্তুত হোন।',
               'repeatDaily': true,
+              'waqtKey': item['waqtKey'],
+              'offsetMinutes': offsetMinutes,
+              'preMinutes': preMinutes,
             });
           }
         }

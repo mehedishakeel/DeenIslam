@@ -13,7 +13,7 @@ class AboutScreen extends StatefulWidget {
 }
 
 class _AboutScreenState extends State<AboutScreen> {
-  static const String _currentVersion = '1.6.2';
+  static const String _currentVersion = '1.7.0';
   bool _isCheckingUpdate = false;
   String? _updateStatusMsg;
   String? _latestReleaseUrl;

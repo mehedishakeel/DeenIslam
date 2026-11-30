@@ -34,21 +34,21 @@ android {
 
     signingConfigs {
         release {
-            def keyFile = file('deenislam-release.jks')
-            if (keystorePropertiesFile.exists() && keystoreProperties['storeFile']) {
-                def propFile = file(keystoreProperties['storeFile'])
-                if (!propFile.exists()) {
-                    propFile = rootProject.file(keystoreProperties['storeFile'])
-                }
-                if (propFile.exists()) {
-                    keyFile = propFile
-                }
+            def envStoreFile = System.getenv('ANDROID_STORE_FILE')
+            def storePath = envStoreFile ?: (keystoreProperties['storeFile'] ?: 'deenislam-release.jks')
+            def keyFile = file(storePath)
+            if (!keyFile.exists()) {
+                keyFile = rootProject.file(storePath)
             }
-            if (keyFile.exists()) {
-                keyAlias (keystoreProperties['keyAlias'] ?: 'deenislam')
-                keyPassword (keystoreProperties['keyPassword'] ?: 'deenislam2026')
+            def resolvedAlias = System.getenv('ANDROID_KEY_ALIAS') ?: keystoreProperties['keyAlias']
+            def resolvedKeyPass = System.getenv('ANDROID_KEY_PASSWORD') ?: keystoreProperties['keyPassword']
+            def resolvedStorePass = System.getenv('ANDROID_STORE_PASSWORD') ?: keystoreProperties['storePassword']
+
+            if (keyFile.exists() && resolvedAlias && resolvedKeyPass && resolvedStorePass) {
+                keyAlias resolvedAlias
+                keyPassword resolvedKeyPass
                 storeFile keyFile
-                storePassword (keystoreProperties['storePassword'] ?: 'deenislam2026')
+                storePassword resolvedStorePass
             } else {
                 signingConfig = signingConfigs.debug
             }

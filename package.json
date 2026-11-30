@@ -1,0 +1,10 @@
+{
+  "name": "deenislam-web",
+  "version": "1.7.0",
+  "private": true,
+  "description": "DeenIslam client-side Islamic web portal",
+  "scripts": {
+    "build:css": "npx --yes tailwindcss@3 -i css/input.css -o css/tailwind.min.css --minify",
+    "test": "node test/web_test_runner.js"
+  }
+}

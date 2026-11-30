@@ -25,34 +25,13 @@
   <!-- Performance Hints -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="dns-prefetch" href="https://cdn.tailwindcss.com">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#059669">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/tailwind.min.css">
   <script src="js/theme.js"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: { 
-            primary: '#059669', 
-            primaryDark: '#047857',
-            secondary: '#d97706', 
-            accentGold: '#f59e0b',
-            brandIvory: '#fbfaf8'
-          },
-          fontFamily: { 
-            bengali: ['Noto Sans Bengali', 'sans-serif'], 
-            arabic: ['Amiri', 'serif'] 
-          }
-        }
-      }
-    }
-  </script>
   <style>
     /* Arabesque background subtle pattern */
     .bg-islamic-pattern {
@@ -733,13 +712,13 @@
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10">
       <div class="bg-white dark:bg-[#0b2018] rounded-2xl border border-stone-200/80 dark:border-[#1a3b2e] p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div>
-          <span class="inline-block text-[11px] font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider mb-1.5">Android App • v1.6.2</span>
+          <span class="inline-block text-[11px] font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider mb-1.5">Android App • v1.7.0</span>
           <h2 class="text-lg sm:text-xl font-black text-slate-800 dark:text-white mb-1.5">DeenIslam অ্যান্ড্রয়েড অ্যাপ ডাউনলোড করুন</h2>
           <p class="text-xs sm:text-sm text-slate-600 dark:text-[#9ab3a8] max-w-2xl">অফলাইন আল-কুরআন ও সহীহ হাদিস, সুমধুর কুরআন তিলাওয়াত অডিও, ৬৪ জেলার নামাজের সময়সূচি, লাইভ কিবলা কম্পাস এবং ডিজিটাল তাসবীহ—সবকিছু একটি বিজ্ঞাপনমুক্ত অ্যাপে।</p>
         </div>
         <div class="flex flex-wrap items-center gap-3 shrink-0">
-          <a href="https://github.com/mehedishakeel/DeenIslam/releases/download/v1.6.2/DeenIslam-v1.6.2.apk" target="_blank" rel="noopener noreferrer" download="DeenIslam-v1.6.2.apk" class="inline-flex items-center px-5 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm transition-colors">
-            <span>APK ডাউনলোড করুন (v1.6.2)</span>
+          <a href="https://github.com/mehedishakeel/DeenIslam/releases/download/v1.7.0/DeenIslam-v1.7.0.apk" target="_blank" rel="noopener noreferrer" download="DeenIslam-v1.7.0.apk" class="inline-flex items-center px-5 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm transition-colors">
+            <span>APK ডাউনলোড করুন (v1.7.0)</span>
           </a>
           <a href="https://github.com/mehedishakeel/DeenIslam/releases/latest" target="_blank" rel="noopener noreferrer" class="inline-flex items-center px-4 py-3 rounded-xl border border-stone-300 dark:border-[#1a3b2e] text-slate-700 dark:text-slate-200 hover:border-emerald-500/40 font-bold text-xs sm:text-sm transition-colors">
             <span>রিলিজ নোট দেখুন</span>
@@ -753,8 +732,9 @@
   <!-- Footer Placeholder (Injected via js/components.js) -->
   <div id="footer-placeholder"></div>
 
-  <!-- Global Components Script -->
+  <!-- Global Components & Prayer Core Scripts -->
   <script src="js/components.js"></script>
+  <script src="js/prayer-core.js"></script>
 
   <!-- Page Specific Logic -->
   <script>
@@ -804,7 +784,7 @@
 
         if (titleEl) titleEl.innerText = lastRead.surahName;
         if (subEl) subEl.innerText = `${lastRead.surahEnglish || ''} • আয়াত ${window.toBengaliNumerals(ayahNum)}`;
-        if (linkEl) linkEl.href = `surah.html?id=${lastRead.surahId || 1}#ayah-${ayahNum}`;
+        if (linkEl) linkEl.href = `surah.html?id=${lastRead.surahId || 1}&ayah=${ayahNum}`;
         if (progressEl) progressEl.innerText = `Progress 1-${ayahNum} (${window.toBengaliNumerals(pct)}%)`;
         if (bar1) bar1.style.width = `${Math.min(pct, 70)}%`;
         if (bar2) bar2.style.width = `${Math.max(0, pct - 70)}%`;
@@ -832,108 +812,37 @@
 
     async function getPrayerTimes(forceGPS = false) {
       const locationText = document.getElementById('location-text');
-      const cachedLat = localStorage.getItem('user_lat');
-      const cachedLon = localStorage.getItem('user_lon');
-      const cachedCity = localStorage.getItem('user_city');
-
-      if (!forceGPS && cachedLat && cachedLon) {
-        if (locationText) {
-          locationText.innerHTML = `
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 mr-1.5 text-amber-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-            <span>${cachedCity || 'ঢাকা'}</span>
-            <svg class="w-3 h-3 ml-1 text-emerald-200 opacity-70" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
-          `;
-        }
-        fetchTimings(cachedLat, cachedLon);
-        return;
-      }
-
-      if (!forceGPS && navigator.permissions && navigator.permissions.query) {
-        try {
-          const result = await navigator.permissions.query({ name: 'geolocation' });
-          if (result.state === 'granted') {
-            return getGPSLocation();
-          }
-        } catch (e) {}
-      }
-
-      if (forceGPS) {
-        getGPSLocation();
-      } else {
-        fetchByIP();
-      }
-    }
-
-    function getGPSLocation() {
-      const locationText = document.getElementById('location-text');
-      if (!navigator.geolocation) return fetchByIP();
-
-      if (locationText) locationText.innerHTML = '<span class="animate-pulse">GPS খোঁজা হচ্ছে...</span>';
-      navigator.geolocation.getCurrentPosition(async (position) => {
-        const { latitude, longitude } = position.coords;
-        localStorage.setItem('user_lat', latitude);
-        localStorage.setItem('user_lon', longitude);
-        
-        try {
-          const geo = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=bn`);
-          const geoData = await geo.json();
-          const city = geoData.city || geoData.locality || "আপনার এলাকা";
-          localStorage.setItem('user_city', city);
-          if (locationText) {
-            locationText.innerHTML = `
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 mr-1.5 text-amber-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-              <span>${city}</span>
-            `;
-          }
-        } catch (e) {
-          if (locationText) locationText.innerText = "লোকেশন আপডেট হয়েছে";
-        }
-        fetchTimings(latitude, longitude);
-      }, (err) => {
-        fetchByIP();
-      });
-    }
-
-    async function fetchByIP() {
-      const locationText = document.getElementById('location-text');
-      try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 2500);
-        
-        const res = await fetch('https://ipwho.is/', { signal: controller.signal });
-        clearTimeout(timeoutId);
-        const data = await res.json();
-        
-        if (data && data.success && data.latitude && data.longitude) {
-          const city = data.city || "আপনার এলাকা";
-          if (locationText) {
-            locationText.innerHTML = `
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 mr-1.5 text-amber-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-              <span>${city} (IP)</span>
-            `;
-          }
-          fetchTimings(data.latitude, data.longitude);
-          return;
-        }
-      } catch (e) {}
-
-      // Fallback default Dhaka
-      if (locationText) {
+      const setLocationBadge = (label, withDropdown = false) => {
+        if (!locationText) return;
+        const safeLabel = window.escapeHTML(label);
         locationText.innerHTML = `
           <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 mr-1.5 text-amber-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-          <span>ঢাকা (ডিফল্ট)</span>
+          <span>${safeLabel}</span>
+          ${withDropdown ? '<svg class="w-3 h-3 ml-1 text-emerald-200 opacity-70" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>' : ''}
         `;
-      }
-      fetchTimings(23.8103, 90.4125); 
+      };
+
+      await window.resolveUserLocation({
+        forceGPS,
+        onStatus: (status) => {
+          if (status.type === 'searching') {
+            if (locationText) locationText.innerHTML = '<span class="animate-pulse">GPS খোঁজা হচ্ছে...</span>';
+          } else if (status.type === 'ip') {
+            setLocationBadge(`${status.city} (IP)`);
+          } else {
+            setLocationBadge(status.city, status.type === 'cached');
+          }
+        },
+        onResolved: (lat, lon) => fetchTimings(lat, lon)
+      });
     }
 
     async function fetchTimings(lat, lon) {
       try {
         const school = localStorage.getItem('prayer_school') || '1';
-        const response = await fetch(`https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lon}&method=1&school=${school}`);
-        const data = await response.json();
-        if (data.code === 200) {
-          currentTimings = data.data.timings;
+        const payload = await window.fetchAlAdhanTimings(lat, lon, school);
+        if (payload) {
+          currentTimings = payload.timings;
           
           document.getElementById('fajr-time').innerText = formatTime(currentTimings.Fajr);
           document.getElementById('dhuhr-time').innerText = formatTime(currentTimings.Dhuhr);
@@ -942,8 +851,8 @@
           document.getElementById('isha-time').innerText = formatTime(currentTimings.Isha);
 
           // Update Hijri date from API if available
-          if (data.data.date && data.data.date.hijri) {
-            const hijriText = window.formatHijriDate(data.data.date.hijri);
+          if (payload.date && payload.date.hijri) {
+            const hijriText = window.formatHijriDate(payload.date.hijri);
             localStorage.setItem('deen_hijri_date', hijriText);
             const heroBadge = document.getElementById('hero-hijri-date');
             if (heroBadge) heroBadge.innerText = hijriText;
@@ -959,12 +868,7 @@
     }
 
     function formatTime(time24) {
-      if (!time24) return "--:--";
-      const [h24, m] = time24.split(':');
-      let h = parseInt(h24);
-      const ampm = h >= 12 ? 'PM' : 'AM';
-      h = h % 12 || 12;
-      return `${window.toBengaliNumerals(h)}:${window.toBengaliNumerals(m)} ${ampm}`;
+      return window.formatPrayerTimeBn(time24);
     }
 
     // Live update of next prayer, remaining countdown, and circular progress ring

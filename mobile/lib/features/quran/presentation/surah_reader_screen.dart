@@ -47,14 +47,18 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
   @override
   void dispose() {
     AudioService.instance.removeListener(_onAudioStateChanged);
-    AudioService.instance.stop();
     super.dispose();
   }
 
   void _onAudioStateChanged() {
     if (!mounted) return;
+    final svc = AudioService.instance;
     setState(() {
-      _isBufferingAudio = AudioService.instance.isLoading;
+      _isBufferingAudio = svc.isLoading;
+      if (!svc.isPlaying && !svc.isLoading && svc.currentUrl == null) {
+        _isPlayingSurah = false;
+        _playingAyahIndex = null;
+      }
     });
   }
 
@@ -112,8 +116,14 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
       _playingAyahIndex = index;
     });
 
+    final reciterName = QuranRepository.reciters
+        .firstWhere((r) => r.id == _reciterId, orElse: () => QuranRepository.reciters.first)
+        .nameBn;
+
     await AudioService.instance.playUrl(
       url,
+      title: 'সূরা ${widget.surah.nameBengali}',
+      subtitle: 'আয়াত ${BengaliNumerals.toBengali(ayah.numberInSurah)} • $reciterName',
       onCompleted: () {
         if (!mounted || _playingAyahIndex != index) return;
         _currentRepeatIteration++;
@@ -172,8 +182,14 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
       _playingAyahIndex = index;
     });
 
+    final reciterName = QuranRepository.reciters
+        .firstWhere((r) => r.id == _reciterId, orElse: () => QuranRepository.reciters.first)
+        .nameBn;
+
     await AudioService.instance.playUrl(
       url,
+      title: 'সূরা ${widget.surah.nameBengali}',
+      subtitle: 'আয়াত ${BengaliNumerals.toBengali(ayah.numberInSurah)} • $reciterName',
       onCompleted: () {
         if (!mounted || !_isPlayingSurah) return;
         _currentRepeatIteration++;

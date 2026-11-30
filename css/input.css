@@ -1,0 +1,10 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer utilities {
+  .bg-islamic-pattern {
+    background-image: radial-gradient(rgba(16, 185, 129, 0.06) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+}

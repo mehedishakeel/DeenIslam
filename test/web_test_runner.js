@@ -36,6 +36,9 @@ eval(islamicCalendarCode);
 const quizDataCode = fs.readFileSync(path.join(__dirname, '../js/quiz-data.js'), 'utf8');
 eval(quizDataCode);
 
+const prayerCoreCode = fs.readFileSync(path.join(__dirname, '../js/prayer-core.js'), 'utf8');
+eval(prayerCoreCode);
+
 let totalTests = 0;
 let passedTests = 0;
 
@@ -387,8 +390,8 @@ describe('13. Service Worker & APK Download Safety', () => {
 
     it('index.html APK download link opens safely without same-tab SW interception', () => {
         const indexHtml = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
-        assert.ok(indexHtml.includes('DeenIslam-v1.6.2.apk'), 'Missing v1.6.2 APK link');
-        assert.ok(indexHtml.includes('download="DeenIslam-v1.6.2.apk"'), 'Missing download attribute on APK link');
+        assert.ok(indexHtml.includes('DeenIslam-v1.7.0.apk'), 'Missing v1.7.0 APK link');
+        assert.ok(indexHtml.includes('download="DeenIslam-v1.7.0.apk"'), 'Missing download attribute on APK link');
     });
 
     it('sw.js handles notificationclick for web prayer reminders', () => {
@@ -454,6 +457,93 @@ describe('15. Unified Cross-Platform Midnight Emerald-Obsidian Palette Parity', 
         assert.ok(themeJs.includes("classList.add('dark')"), 'theme.js must force dark class');
         assert.ok(!themeJs.includes('prefers-color-scheme'), 'theme.js should not switch based on prefers-color-scheme');
         assert.ok(!componentsJs.includes('theme-toggle'), 'Navbar should not render theme-toggle button');
+    });
+});
+
+describe('16. Security Hardening, PWA Icons, Deep Links & Backup Parity', () => {
+    it('PWA icons referenced by manifest.json and salat.html exist on disk', () => {
+        assert.ok(fs.existsSync(path.join(__dirname, '../icons/icon-192.png')), 'Missing icons/icon-192.png');
+        assert.ok(fs.existsSync(path.join(__dirname, '../icons/icon-512.png')), 'Missing icons/icon-512.png');
+        const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '../manifest.json'), 'utf8'));
+        assert.ok(manifest.icons.some(i => i.src === 'icons/icon-192.png'), 'manifest.json missing icon-192.png');
+        assert.ok(manifest.icons.some(i => i.src === 'icons/icon-512.png'), 'manifest.json missing icon-512.png');
+    });
+
+    it('ALL_114_SURAHS has valid Arabic script without stray Bengali characters', () => {
+        const surahs = commandPaletteIndex.filter(item => item.category === 'কুরআন সূরা');
+        for (const s of surahs) {
+            const parts = s.keywords.split(' ');
+            const arabic = parts[parts.length - 3]; // before 'surah quran koran'
+            assert.strictEqual(/[\u0980-\u09FF]/.test(arabic), false, `Bengali char in Arabic Surah keyword: ${s.keywords}`);
+        }
+    });
+
+    it('share card divider uses valid CSS properties and index.html links ?ayah= query param', () => {
+        const html = renderCardHTML({
+            category: 'কুরআন',
+            title: 'আল-ফাতিহা',
+            translation: 'সমস্ত প্রশংসা আল্লাহর',
+            arabic: 'الْحَمْدُ لِلَّهِ',
+            reference: '১:২'
+        }, 'emerald');
+        assert.ok(html.includes('border-color:'), 'Share card divider missing border-color property');
+        assert.ok(html.includes('color: rgba('), 'Share card divider ornament missing color property');
+
+        const indexHtml = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+        assert.ok(indexHtml.includes('surah.html?id=${lastRead.surahId || 1}&ayah=${ayahNum}'), 'index.html continue-reading link must use &ayah= query param');
+    });
+
+    it('bookmarks.html escapes bookmark fields, sanitizes URLs, and backs up user_city district keys', () => {
+        const bmHtml = fs.readFileSync(path.join(__dirname, '../bookmarks.html'), 'utf8');
+        assert.ok(bmHtml.includes('window.escapeHTML'), 'bookmarks.html missing escapeHTML');
+        assert.ok(bmHtml.includes('sanitizeBookmarkUrl'), 'bookmarks.html missing URL sanitizer');
+        assert.ok(bmHtml.includes("'user_city'"), 'bookmarks.html backup missing user_city');
+        assert.ok(bmHtml.includes("'user_offset'"), 'bookmarks.html backup missing user_offset');
+    });
+
+    it('hadith-view.html, surah.html, and components.js avoid raw unescaped dynamic HTML/inline JSON injection', () => {
+        const hadithView = fs.readFileSync(path.join(__dirname, '../hadith-view.html'), 'utf8');
+        const surahHtml = fs.readFileSync(path.join(__dirname, '../surah.html'), 'utf8');
+        const componentsJs = fs.readFileSync(path.join(__dirname, '../js/components.js'), 'utf8');
+        assert.ok(hadithView.includes('window.escapeHTML'), 'hadith-view.html missing escapeHTML');
+        assert.ok(!hadithView.includes('JSON.stringify(hadith)'), 'hadith-view.html still embeds JSON.stringify(hadith) in onclick');
+        assert.ok(surahHtml.includes('window.escapeHTML'), 'surah.html missing escapeHTML');
+        assert.ok(!surahHtml.includes('JSON.stringify(ayah)'), 'surah.html still embeds JSON.stringify(ayah) in onclick');
+        assert.ok(componentsJs.includes('data-query="${window.escapeHTML(s)}"'), 'initRecentSearch must escape recent queries');
+    });
+});
+
+describe('17. Offline Pre-built Tailwind CSS & Shared Prayer Core Integrity', () => {
+    it('css/tailwind.min.css exists and all HTML pages load local CSS instead of cdn.tailwindcss.com', () => {
+        const cssPath = path.join(__dirname, '../css/tailwind.min.css');
+        assert.ok(fs.existsSync(cssPath), 'Missing css/tailwind.min.css');
+        assert.ok(fs.statSync(cssPath).size > 20000, 'css/tailwind.min.css appears unexpectedly small');
+
+        const rootDir = path.join(__dirname, '..');
+        const htmlFiles = [
+            ...fs.readdirSync(rootDir).filter(f => f.endsWith('.html')).map(f => path.join(rootDir, f)),
+            ...fs.readdirSync(path.join(rootDir, 'articles')).filter(f => f.endsWith('.html')).map(f => path.join(rootDir, 'articles', f))
+        ];
+        for (const file of htmlFiles) {
+            const content = fs.readFileSync(file, 'utf8');
+            assert.strictEqual(content.includes('cdn.tailwindcss.com'), false, `${path.relative(rootDir, file)} still references cdn.tailwindcss.com`);
+            assert.ok(content.includes('css/tailwind.min.css'), `${path.relative(rootDir, file)} missing local css/tailwind.min.css link`);
+        }
+    });
+
+    it('sw.js precaches css/tailwind.min.css, js/prayer-core.js, and PWA icons', () => {
+        const swCode = fs.readFileSync(path.join(__dirname, '../sw.js'), 'utf8');
+        assert.ok(swCode.includes('./css/tailwind.min.css'), 'sw.js missing css/tailwind.min.css');
+        assert.ok(swCode.includes('./js/prayer-core.js'), 'sw.js missing js/prayer-core.js');
+        assert.ok(swCode.includes('./icons/icon-192.png'), 'sw.js missing icons/icon-192.png');
+        assert.ok(swCode.includes('./icons/icon-512.png'), 'sw.js missing icons/icon-512.png');
+    });
+
+    it('js/prayer-core.js formats 24h times to Bengali 12h format cleanly', () => {
+        assert.strictEqual(window.formatPrayerTimeBn('05:12'), '৫:১২ AM');
+        assert.strictEqual(window.formatPrayerTimeBn('17:20 (+06)'), '৫:২০ PM');
+        assert.strictEqual(window.formatPrayerTimeBn('00:05'), '১২:০৫ AM');
+        assert.strictEqual(window.formatPrayerTimeBn(null), '--:--');
     });
 });
 

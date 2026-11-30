@@ -1,7 +1,8 @@
-const CACHE_NAME = 'deenislam-v19';
+const CACHE_NAME = 'deenislam-v21';
 const CORE_ASSETS = [
   './',
   './index.html',
+  './404.html',
   './seerah.html',
   './quran.html',
   './surah.html',
@@ -26,12 +27,22 @@ const CORE_ASSETS = [
   './kalima.html',
   './roja.html',
   './hajj.html',
+  './articles/index.html',
+  './articles/good-manners.html',
+  './articles/importance-of-salah.html',
+  './articles/power-of-dua.html',
+  './articles/purity-in-islam.html',
+  './articles/ramadan-benefits.html',
+  './css/tailwind.min.css',
   './js/theme.js',
   './js/components.js',
+  './js/prayer-core.js',
   './js/seerah-data.js',
   './js/muslim-names-data.js',
   './js/islamic-calendar-data.js',
   './js/quiz-data.js',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
   './favicon/deenislam.ico',
   './manifest.json'
 ];

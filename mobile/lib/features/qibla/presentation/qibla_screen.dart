@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../core/services/storage_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/bengali_numerals.dart';
+import '../../../data/models/prayer_times_model.dart';
 
 class QiblaScreen extends StatefulWidget {
   const QiblaScreen({super.key});
@@ -23,19 +24,6 @@ class _QiblaScreenState extends State<QiblaScreen> {
   bool _hasHardwareSensor = false;
   bool _wasAligned = false;
 
-  static const Map<String, double> _cityQiblaAngles = {
-    'ঢাকা': 277.6,
-    'চট্টগ্রাম': 278.9,
-    'সিলেট': 276.8,
-    'রাজশাহী': 276.5,
-    'খুলনা': 278.1,
-    'বরিশাল': 278.3,
-    'রংপুর': 275.9,
-    'ময়মনসিংহ': 277.0,
-    'কুমিল্লা': 278.1,
-    'বগুড়া': 276.6,
-  };
-
   @override
   void initState() {
     super.initState();
@@ -47,7 +35,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
     if (mounted) {
       setState(() {
         _selectedCity = city;
-        _qiblaAngle = _cityQiblaAngles[city] ?? 277.6;
+        _qiblaAngle = PrayerTimesModel.calculateQiblaBearing(city);
       });
     }
 

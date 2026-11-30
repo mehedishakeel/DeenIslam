@@ -17,6 +17,8 @@ release-output/
 # Android
 **/android/.gradle
 **/android/local.properties
+**/android/key.properties
+**/*.jks
 **/android/**/build/
 **/android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
 
