@@ -52,7 +52,6 @@ class StorageService {
   static const String _azanPreReminderKey = 'deen_azan_pre_reminder_v1';
   static const String _selectedCityKey = 'deen_selected_city_v1';
   static const String _lastReadSurahKey = 'deen_last_read_surah_v1';
-  static const String _darkModeKey = 'deen_dark_mode_v1';
   static const String _hijriOffsetKey = 'deen_hijri_offset';
   static const String _quranReciterKey = 'deen_quran_reciter_v1';
   static const String _quranRepeatKey = 'deen_quran_repeat_v1';
@@ -71,17 +70,6 @@ class StorageService {
   static Future<void> setHijriOffset(int offset) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(_hijriOffsetKey, offset.clamp(-3, 3));
-  }
-
-  // --- Theme Persistence ---
-  static Future<bool> getDarkMode() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool(_darkModeKey) ?? false;
-  }
-
-  static Future<void> setDarkMode(bool isDark) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_darkModeKey, isDark);
   }
 
   // --- Selected City Persistence ---

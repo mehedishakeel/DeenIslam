@@ -1,19 +1,20 @@
 /**
  * DeenIslam Theme Initialization
- * Executed in <head> to prevent theme flashing (FOUC).
- * Palette synced with DeenIslam Android AppColors (Brand Ivory & Midnight Emerald-Obsidian).
+ * Executed in <head> to enforce Midnight Emerald-Obsidian Dark Mode immediately.
+ * Palette synced with DeenIslam Android AppColors.
  */
 (function() {
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-        document.documentElement.classList.add('dark');
-    }
+    document.documentElement.classList.add('dark');
+    document.documentElement.style.colorScheme = 'dark';
+    try {
+        localStorage.removeItem('theme');
+    } catch (_) {}
 
-    // Inject Global Theme Styles immediately
+    // Inject Global Dark Theme Styles immediately
     const style = document.createElement('style');
     style.innerHTML = `
-        body { background-color: #fbfaf8; color: #0f172a; font-family: 'Noto Sans Bengali', sans-serif; }
-        .dark body { background-color: #06130e !important; color: #f4f7f5 !important; }
+        html { color-scheme: dark; background-color: #06130e; color: #f4f7f5; }
+        body, .dark body { background-color: #06130e !important; color: #f4f7f5 !important; font-family: 'Noto Sans Bengali', sans-serif; }
         .dark .bg-white { background-color: #0b2018 !important; border-color: #1a3b2e !important; }
         .dark .bg-slate-50, .dark .bg-stone-50 { background-color: #06130e !important; }
         .dark .text-slate-900, .dark .text-slate-800 { color: #f4f7f5 !important; }

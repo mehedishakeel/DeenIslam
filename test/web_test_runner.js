@@ -387,8 +387,8 @@ describe('13. Service Worker & APK Download Safety', () => {
 
     it('index.html APK download link opens safely without same-tab SW interception', () => {
         const indexHtml = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
-        assert.ok(indexHtml.includes('DeenIslam-v1.6.1.apk'), 'Missing v1.6.1 APK link');
-        assert.ok(indexHtml.includes('download="DeenIslam-v1.6.1.apk"'), 'Missing download attribute on APK link');
+        assert.ok(indexHtml.includes('DeenIslam-v1.6.2.apk'), 'Missing v1.6.2 APK link');
+        assert.ok(indexHtml.includes('download="DeenIslam-v1.6.2.apk"'), 'Missing download attribute on APK link');
     });
 
     it('sw.js handles notificationclick for web prayer reminders', () => {
@@ -442,9 +442,18 @@ describe('15. Unified Cross-Platform Midnight Emerald-Obsidian Palette Parity', 
 
     it('index.html uses Midnight Mosque Sanctuary hero (#042219/#073628) and obsidian body', () => {
         const indexHtml = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+        assert.ok(indexHtml.includes('class="dark"'), 'index.html missing permanent dark class on html');
         assert.ok(indexHtml.includes('dark:bg-[#06130e]'), 'Missing obsidian body dark class');
         assert.ok(indexHtml.includes('from-[#042219]'), 'Missing emeraldDeep gradient');
         assert.ok(indexHtml.includes('#e5b84b'), 'Missing amberGold highlight');
+    });
+
+    it('web portal enforces dark mode only without light mode toggle', () => {
+        const themeJs = fs.readFileSync(path.join(__dirname, '../js/theme.js'), 'utf8');
+        const componentsJs = fs.readFileSync(path.join(__dirname, '../js/components.js'), 'utf8');
+        assert.ok(themeJs.includes("classList.add('dark')"), 'theme.js must force dark class');
+        assert.ok(!themeJs.includes('prefers-color-scheme'), 'theme.js should not switch based on prefers-color-scheme');
+        assert.ok(!componentsJs.includes('theme-toggle'), 'Navbar should not render theme-toggle button');
     });
 });
 

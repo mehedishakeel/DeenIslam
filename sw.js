@@ -1,4 +1,4 @@
-const CACHE_NAME = 'deenislam-v18';
+const CACHE_NAME = 'deenislam-v19';
 const CORE_ASSETS = [
   './',
   './index.html',

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'core/services/storage_service.dart';
 import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
 import 'features/dua/presentation/dua_screen.dart';
@@ -14,76 +13,33 @@ void main() {
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.dark,
+      statusBarIconBrightness: Brightness.light,
+      statusBarBrightness: Brightness.dark,
+      systemNavigationBarColor: AppColors.bgDark,
+      systemNavigationBarIconBrightness: Brightness.light,
     ),
   );
   runApp(const DeenIslamApp());
 }
 
-class DeenIslamApp extends StatefulWidget {
+class DeenIslamApp extends StatelessWidget {
   const DeenIslamApp({super.key});
 
   @override
-  State<DeenIslamApp> createState() => _DeenIslamAppState();
-}
-
-class _DeenIslamAppState extends State<DeenIslamApp> {
-  ThemeMode _themeMode = ThemeMode.light;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadSavedTheme();
-  }
-
-  Future<void> _loadSavedTheme() async {
-    final isDark = await StorageService.getDarkMode();
-    if (!mounted) return;
-    setState(() {
-      _themeMode = isDark ? ThemeMode.dark : ThemeMode.light;
-    });
-  }
-
-  Future<void> _toggleTheme() async {
-    final nextIsDark = _themeMode != ThemeMode.dark;
-    setState(() {
-      _themeMode = nextIsDark ? ThemeMode.dark : ThemeMode.light;
-    });
-    await StorageService.setDarkMode(nextIsDark);
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final isDark = _themeMode == ThemeMode.dark;
-    SystemChrome.setSystemUIOverlayStyle(
-      SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
-      ),
-    );
     return MaterialApp(
       title: 'দ্বীন ইসলাম - DeenIslam',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
+      theme: AppTheme.darkTheme,
       darkTheme: AppTheme.darkTheme,
-      themeMode: _themeMode,
-      home: MainNavigationScaffold(
-        onToggleTheme: _toggleTheme,
-        isDark: isDark,
-      ),
+      themeMode: ThemeMode.dark,
+      home: const MainNavigationScaffold(),
     );
   }
 }
 
 class MainNavigationScaffold extends StatefulWidget {
-  final VoidCallback onToggleTheme;
-  final bool isDark;
-
-  const MainNavigationScaffold({
-    super.key,
-    required this.onToggleTheme,
-    required this.isDark,
-  });
+  const MainNavigationScaffold({super.key});
 
   @override
   State<MainNavigationScaffold> createState() => _MainNavigationScaffoldState();
@@ -94,15 +50,12 @@ class _MainNavigationScaffoldState extends State<MainNavigationScaffold> {
 
   @override
   Widget build(BuildContext context) {
-    final screens = [
-      HomeScreen(
-        onToggleTheme: widget.onToggleTheme,
-        isDark: widget.isDark,
-      ),
-      const QuranScreen(),
-      const HadithScreen(),
-      const PrayerScreen(),
-      const DuaScreen(),
+    const screens = [
+      HomeScreen(),
+      QuranScreen(),
+      HadithScreen(),
+      PrayerScreen(),
+      DuaScreen(),
     ];
 
     return Scaffold(
@@ -111,10 +64,10 @@ class _MainNavigationScaffoldState extends State<MainNavigationScaffold> {
         children: screens,
       ),
       bottomNavigationBar: Container(
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           border: Border(
             top: BorderSide(
-              color: widget.isDark ? AppColors.borderDark : AppColors.borderLight,
+              color: AppColors.borderDark,
               width: 0.8,
             ),
           ),

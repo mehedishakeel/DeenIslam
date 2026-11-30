@@ -19,11 +19,8 @@ void main() {
     });
 
     await tester.pumpWidget(
-      MaterialApp(
-        home: HomeScreen(
-          onToggleTheme: () {},
-          isDark: false,
-        ),
+      const MaterialApp(
+        home: HomeScreen(),
       ),
     );
 
@@ -76,11 +73,8 @@ void main() {
     });
 
     await tester.pumpWidget(
-      MaterialApp(
-        home: HomeScreen(
-          onToggleTheme: () {},
-          isDark: false,
-        ),
+      const MaterialApp(
+        home: HomeScreen(),
       ),
     );
     await tester.pump();
@@ -111,11 +105,8 @@ void main() {
     });
 
     await tester.pumpWidget(
-      MaterialApp(
-        home: HomeScreen(
-          onToggleTheme: () {},
-          isDark: false,
-        ),
+      const MaterialApp(
+        home: HomeScreen(),
       ),
     );
     await tester.pump();
@@ -149,10 +140,7 @@ void main() {
       MaterialApp(
         themeMode: ThemeMode.dark,
         darkTheme: ThemeData.dark(),
-        home: HomeScreen(
-          onToggleTheme: () {},
-          isDark: true,
-        ),
+        home: const HomeScreen(),
       ),
     );
     await tester.pump();

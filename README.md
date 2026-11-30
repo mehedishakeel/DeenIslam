@@ -5,12 +5,12 @@
 [![Tech: TailwindCSS](https://img.shields.io/badge/Tech-TailwindCSS-38B2AC.svg)](#)
 [![GitHub Pages](https://img.shields.io/badge/Hosted%20on-GitHub%20Pages-blue.svg)](https://deenislam.org/)
 [![PWA Ready](https://img.shields.io/badge/PWA-Offline%20Ready-emerald.svg)](#)
-[![Android APK v1.6.1](https://img.shields.io/badge/Android%20APK-v1.6.1%20Download-047857.svg)](https://github.com/mehedishakeel/DeenIslam/releases/download/v1.6.1/DeenIslam-v1.6.1.apk)
+[![Android APK v1.6.2](https://img.shields.io/badge/Android%20APK-v1.6.2%20Download-047857.svg)](https://github.com/mehedishakeel/DeenIslam/releases/download/v1.6.2/DeenIslam-v1.6.2.apk)
 
 **DeenIslam** is an ad-free, privacy-first Islamic web portal and native Android application (`mobile/`) providing authentic Islamic resources in Bengali.
 
 - **Live Website:** [https://deenislam.org/](https://deenislam.org/)
-- **Android App (APK v1.6.1):** [Download DeenIslam-v1.6.1.apk](https://github.com/mehedishakeel/DeenIslam/releases/download/v1.6.1/DeenIslam-v1.6.1.apk)
+- **Android App (APK v1.6.2):** [Download DeenIslam-v1.6.2.apk](https://github.com/mehedishakeel/DeenIslam/releases/download/v1.6.2/DeenIslam-v1.6.2.apk)
 
 ---
 
@@ -77,8 +77,8 @@ flutter build apk --release
 - Centralized bookmark manager for Quran, Hadith, Duas, Allah's Names, and Media.
 - **JSON Export & Import:** Backup bookmarks to a JSON file and restore across devices without requiring any backend.
 
-### 🌓 Dark Mode & Progressive Web App (PWA)
-- Full system and manual dark mode support across all pages.
+### 🌓 Midnight Dark Mode & Progressive Web App (PWA)
+- Dedicated Midnight Emerald-Obsidian dark mode across all pages.
 - Offline-ready Service Worker (`sw.js`) with resilient caching for GitHub Pages subpaths and custom domains.
 
 ---

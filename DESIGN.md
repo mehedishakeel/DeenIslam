@@ -9,14 +9,14 @@ This document defines the visual direction, design tokens, and craftsmanship rul
 - **Aesthetic:** Modern Islamic Editorial & Architectural Craftsmanship.
 - **Filter Standard:** Zero generic SaaS cliches (no arbitrary bento boxes, no neon radial glow orbs, no pill-shaped everything, no generic pastel cards).
 - **Liveliness Dials:**
-  - **ENERGY: 2** — Clear visual hierarchy, rich contrast between deep botanical emerald and warm ivory, reverent Arabic typography.
+  - **ENERGY: 2** — Clear visual hierarchy, rich contrast between deep botanical emerald, obsidian surfaces, and sacred amber, with reverent Arabic typography.
   - **RHYTHM: 2** — Varied section structures driven by Islamic content (sacred verse framing, structured prayer timeline, architectural tool grid, interactive calculator).
   - **MOTION: 1** — Calibrated, subtle transitions (150ms-250ms), smooth SVG ring progressions, discrete audio feedback.
 
 ---
 
-## 2. Color Palette (100% Preserved)
-The original brand colors are strictly preserved and deepened with harmonious tones:
+## 2. Color Palette (Dark-Mode Only)
+The brand colors use the **Midnight Emerald-Obsidian** dark sanctuary palette across both web and Android:
 
 | Role | Name | Hex / Class | Purpose |
 |------|------|-------------|---------|
@@ -24,10 +24,9 @@ The original brand colors are strictly preserved and deepened with harmonious to
 | **Primary Dark** | Deep Forest Emerald | `#047857` / `bg-emerald-700` | Hover states, hero gradients, emphasized headers |
 | **Primary Deep** | Midnight Mosque | `#042219` / `#073628` | Focal card background in hero, deep dark tone |
 | **Accent** | Sacred Amber | `#d97706` / `#f59e0b` / `#e5b84b` | One deliberate accent: next prayer countdown, audio play button, golden highlights |
-| **Light Canvas** | Brand Ivory | `#fbfaf8` | Soothing, book-like paper background in light mode |
 | **Dark Canvas** | Deep Emerald-Obsidian | `#06130e` | OLED-friendly botanical obsidian night background |
-| **Card Surface** | Pure Light / Deep Forest | `#ffffff` / `#0b2018` (`#102b20` elevated) | Solid, grounded surfaces with crisp hairline borders |
-| **Borders** | Hairline Stone / Forest | `rgba(226, 232, 240, 0.8)` / `#1a3b2e` | Structured separation without muddy drop shadows |
+| **Card Surface** | Deep Forest | `#0b2018` (`#102b20` elevated) | Solid, grounded surfaces with crisp hairline borders |
+| **Borders** | Forest Hairline | `#1a3b2e` | Structured separation without muddy drop shadows |
 
 ---
 

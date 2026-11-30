@@ -32,14 +32,7 @@ import '../../tasbih/presentation/tasbih_screen.dart';
 import '../../zakat/presentation/zakat_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  final VoidCallback onToggleTheme;
-  final bool isDark;
-
-  const HomeScreen({
-    super.key,
-    required this.onToggleTheme,
-    required this.isDark,
-  });
+  const HomeScreen({super.key});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -308,7 +301,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     final prayerStatus = _prayerTimes.getUpcomingStatus(_now);
     final fastingStatus = _prayerTimes.getFastingStatus(_now);
     final hijri = IslamicCalendarData.gregorianToHijri(_now, _hijriOffset);
-    final isDark = widget.isDark;
+    const isDark = true;
 
     return Scaffold(
       appBar: AppBar(
@@ -318,10 +311,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: isDark ? AppColors.emeraldSoftDark : AppColors.emeraldSoft,
+                color: AppColors.emeraldSoftDark,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: isDark ? AppColors.borderDark : AppColors.emerald.withOpacity(0.22),
+                  color: AppColors.borderDark,
                 ),
               ),
               child: const Icon(Icons.mosque_rounded, color: AppColors.emerald, size: 19),
@@ -339,7 +332,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     style: GoogleFonts.hindSiliguri(
                       fontSize: 10.5,
                       fontWeight: FontWeight.w600,
-                      color: isDark ? AppColors.amberGold : AppColors.emeraldDark,
+                      color: AppColors.amberGold,
                     ),
                   ),
                   Text(
@@ -348,7 +341,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                       fontSize: 17,
                       fontWeight: FontWeight.bold,
                       height: 1.15,
-                      color: isDark ? Colors.white : AppColors.textPrimaryLight,
+                      color: Colors.white,
                     ),
                   ),
                 ],
@@ -376,14 +369,6 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 MaterialPageRoute(builder: (_) => const BookmarksScreen()),
               );
             },
-          ),
-          IconButton(
-            icon: Icon(
-              isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
-              size: 20,
-            ),
-            tooltip: "থিম পরিবর্তন",
-            onPressed: widget.onToggleTheme,
           ),
           const SizedBox(width: 6),
         ],

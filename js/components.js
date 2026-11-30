@@ -977,7 +977,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const isOthersActive = ['community.html', 'about.html', 'credits.html'].includes(currentPage);
 
         navbarPlaceholder.innerHTML = `
-        <header class="sticky top-0 z-50 w-full bg-white/95 dark:bg-[#06130e]/95 backdrop-blur-md border-b border-stone-200/80 dark:border-[#1a3b2e] transition-colors duration-200" style="background-color: var(--navbar-bg);">
+        <header class="sticky top-0 z-50 w-full bg-[#06130e]/95 backdrop-blur-md border-b border-[#1a3b2e] transition-colors duration-200" style="background-color: var(--navbar-bg);">
             <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex justify-between items-center gap-4 bg-transparent" style="background: transparent !important; background-color: transparent !important; border: none !important;">
                 <!-- Brand Logo -->
                 <a href="${basePath}index.html" class="flex items-center space-x-2.5 shrink-0 group">
@@ -1104,26 +1104,20 @@ document.addEventListener('DOMContentLoaded', () => {
                     </button>
 
                     <!-- Bookmarks -->
-                    <a href="${basePath}bookmarks.html" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:text-primary hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition-all relative border border-transparent hover:border-emerald-200/60 ${currentPage === 'bookmarks.html' ? 'text-primary bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200' : ''}" title="বুকমার্ক">
+                    <a href="${basePath}bookmarks.html" class="p-2 rounded-xl text-slate-300 hover:text-primary hover:bg-emerald-950/30 transition-all relative border border-transparent hover:border-emerald-500/30 ${currentPage === 'bookmarks.html' ? 'text-primary bg-emerald-950/40 border-emerald-500/40' : ''}" title="বুকমার্ক">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="${currentPage === 'bookmarks.html' ? 'currentColor' : 'none'}" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" /></svg>
                         <span id="navbar-bookmark-count" class="hidden absolute -top-1 -right-1 bg-primary text-white text-[9px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center shadow-xs"></span>
                     </a>
 
-                    <!-- Theme Toggle -->
-                    <button class="theme-toggle p-2 rounded-xl bg-stone-100/90 dark:bg-[#102b20]/80 border border-stone-200/80 dark:border-[#1a3b2e] text-slate-600 dark:text-slate-300 hover:text-primary hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition-all" title="থিম পরিবর্তন">
-                        <svg class="theme-toggle-dark-icon hidden w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
-                        <svg class="theme-toggle-light-icon hidden w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path></svg>
-                    </button>
-
                     <!-- Mobile Menu Button -->
-                    <button id="mobile-menu-btn" class="lg:hidden text-slate-600 dark:text-slate-300 p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-[#102b20] border border-stone-200 dark:border-[#1a3b2e]" aria-label="Menu">
+                    <button id="mobile-menu-btn" class="lg:hidden text-slate-300 p-2 rounded-xl hover:bg-[#102b20] border border-[#1a3b2e]" aria-label="Menu">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" /></svg>
                     </button>
                 </div>
             </nav>
 
             <!-- Mobile Drawer Menu -->
-            <div id="mobile-menu" class="hidden lg:hidden border-t border-stone-200/80 dark:border-[#1a3b2e] bg-white dark:bg-[#06130e] px-4 sm:px-6 py-4 space-y-2 shadow-lg overflow-y-auto max-h-[80vh]">
+            <div id="mobile-menu" class="hidden lg:hidden border-t border-[#1a3b2e] bg-[#06130e] px-4 sm:px-6 py-4 space-y-2 shadow-lg overflow-y-auto max-h-[80vh]">
                 <a href="${basePath}index.html" class="block p-2.5 rounded-xl ${(currentPage === 'index.html' || currentPage === '') && !isSubDir ? 'text-primary font-bold bg-emerald-50 dark:bg-emerald-900/20' : 'font-medium dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#102b20]'}">হোম</a>
                 <a href="${basePath}salat.html" class="block p-2.5 rounded-xl ${currentPage === 'salat.html' ? 'text-primary font-bold bg-emerald-50 dark:bg-emerald-900/20' : 'font-medium dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#102b20]'}">সালাতের সময়সূচি</a>
                 <a href="${basePath}quran.html" class="block p-2.5 rounded-xl ${currentPage === 'quran.html' ? 'text-primary font-bold bg-emerald-50 dark:bg-emerald-900/20' : 'font-medium dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#102b20]'}">পবিত্র কুরআন</a>
@@ -1200,22 +1194,6 @@ document.addEventListener('DOMContentLoaded', () => {
             };
         }
 
-        // Theme toggle logic
-        const themeToggles = document.querySelectorAll('.theme-toggle');
-        const updateIcons = () => {
-            const isDark = document.documentElement.classList.contains('dark');
-            document.querySelectorAll('.theme-toggle-dark-icon').forEach(i => isDark ? i.classList.add('hidden') : i.classList.remove('hidden'));
-            document.querySelectorAll('.theme-toggle-light-icon').forEach(i => isDark ? i.classList.remove('hidden') : i.classList.add('hidden'));
-        };
-        updateIcons();
-        themeToggles.forEach(btn => {
-            btn.onclick = () => {
-                document.documentElement.classList.toggle('dark');
-                localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
-                updateIcons();
-            };
-        });
-
         // Mobile menu toggle
         const mBtn = document.getElementById('mobile-menu-btn');
         const mMenu = document.getElementById('mobile-menu');
@@ -1231,7 +1209,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const footerPlaceholder = document.getElementById('footer-placeholder');
     if (footerPlaceholder) {
         footerPlaceholder.innerHTML = `
-        <footer class="mt-auto w-full bg-white dark:bg-[#080d1a] border-t border-stone-200/80 dark:border-[#1a3b2e]/80 transition-colors duration-300">
+        <footer class="mt-auto w-full bg-[#04100c] border-t border-[#1a3b2e]/80 transition-colors duration-300">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
                 
                 <!-- Main Grid -->
